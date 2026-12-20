@@ -1,0 +1,155 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\User;
+use Illuminate\Auth\Notifications\ResetPassword;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Schema;
+use Tests\TestCase;
+
+class SandyAuthTest extends TestCase
+{
+    protected function setUp(): void
+    {
+        parent::setUp();
+        if (config('database.default') !== 'sqlite' || config('database.connections.sqlite.database') !== ':memory:' || config('database.connections.sqlite.url')) {
+            $this->markTestSkipped('Gunakan phpunit-sandy.xml dan SQLite dalam memori.');
+        }
+        $this->artisan('migrate')->assertSuccessful();
+    }
+
+    private function roles(): void
+    {
+        if (! Schema::hasColumn('users', 'role')) {
+            Schema::table('users', function (Blueprint $table): void {
+                $table->string('role')->default('penyewa');
+                $table->integer('penghuni_id')->nullable();
+                $table->boolean('aktif')->default(true);
+            });
+        }
+    }
+
+    public function test_guest_forms_and_access(): void
+    {
+        $this->get('/login')->assertOk()->assertSee('Selamat datang kembali')->assertDontSee('Google');
+        $this->get('/register')->assertOk();
+        $this->get('/forgot-password')->assertOk();
+        $this->get('/profil')->assertRedirect('/login');
+        $this->get('/akses/admin')->assertRedirect('/login');
+    }
+
+    public function test_registration_login_pending_and_logout(): void
+    {
+        $data = ['name' => 'Sandy', 'email' => 'Sandy@example.com', 'password' => 'password', 'password_confirmation' => 'password'];
+        $this->post('/register', $data)->assertRedirect('/menunggu-pengaitan');
+        $this->get('/menunggu-pengaitan')->assertOk();
+        $this->assertGuest();
+        $this->post('/register', $data)->assertSessionHasErrors('email');
+        $this->post('/login', ['email' => $data['email'], 'password' => 'wrong'])->assertSessionHasErrors('email');
+        $this->post('/login', $data)->assertRedirect('/dashboard');
+        $this->assertAuthenticated();
+        $this->get('/dashboard')->assertOk()->assertSee('Menunggu Pengaitan');
+        $this->get('/akses/penyewa')->assertForbidden();
+        $this->post('/logout')->assertRedirect('/login');
+        $this->assertGuest();
+    }
+
+    public function test_cannot_self_assign_role_or_room(): void
+    {
+        $this->roles();
+        $this->post('/register', ['name' => 'Sandy', 'email' => 'a@example.com', 'password' => 'password', 'password_confirmation' => 'password', 'role' => 'admin', 'penghuni_id' => 9])->assertRedirect('/menunggu-pengaitan');
+        $user = User::firstOrFail();
+        $this->assertSame('penyewa', $user->role);
+        $this->assertNull($user->penghuni_id);
+        $this->actingAs($user)->get('/akses/admin')->assertForbidden();
+        $this->get('/akses/penyewa')->assertForbidden();
+    }
+
+    public function test_role_boundaries(): void
+    {
+        $this->roles();
+        foreach (['pemilik', 'admin', 'penyewa'] as $role) {
+            $user = User::factory()->create(['role' => $role, 'penghuni_id' => $role === 'penyewa' ? 1 : null]);
+            $this->actingAs($user)->get('/dashboard')->assertRedirect('/akses/'.$role);
+            $this->get('/akses/'.$role)->assertOk();
+            $this->get($role === 'admin' ? '/akses/pemilik' : '/akses/admin')->assertForbidden();
+        }
+    }
+
+    public function test_disabled_account(): void
+    {
+        $this->roles();
+        $user = User::factory()->create(['aktif' => false]);
+        $this->post('/login', ['email' => $user->email, 'password' => 'password'])->assertSessionHasErrors('email');
+        $this->assertGuest();
+    }
+
+    public function test_profile_password_and_identity(): void
+    {
+        $user = User::factory()->create();
+        $this->actingAs($user)->get('/profil')->assertOk();
+        $data = ['email' => 'new@example.com', 'name' => 'Sandy', 'password' => 'newPass123', 'password_confirmation' => 'newPass123'];
+        $this->patch('/profil', $data + ['current_password' => 'invalid'])->assertSessionHasErrors('current_password');
+        $this->patch('/profil', $data + ['current_password' => 'password'])->assertRedirect('/profil');
+        $this->assertSame('new@example.com', $user->refresh()->email);
+        $this->assertTrue(Hash::check('newPass123', $user->password));
+    }
+
+    public function test_password_recovery(): void
+    {
+        Notification::fake();
+        $user = User::factory()->create();
+        $this->post('/forgot-password', ['email' => $user->email])->assertSessionHas('status');
+        $notice = Notification::sent($user, ResetPassword::class)->first();
+        $this->assertNotNull($notice);
+        $this->get('/reset-password/'.$notice->token)->assertOk();
+        $data = ['email' => $user->email, 'token' => $notice->token, 'password' => 'newPass123', 'password_confirmation' => 'newPass123'];
+        $this->post('/reset-password', $data)->assertRedirect('/login');
+        $this->assertTrue(Hash::check('newPass123', $user->refresh()->password));
+        $this->post('/reset-password', $data)->assertSessionHasErrors('email');
+    }
+
+    public function test_throttle(): void
+    {
+        for ($i = 0; $i < 10; $i++) {
+            $this->post('/login', [])->assertSessionHasErrors('email');
+        }
+        $this->post('/login', [])->assertStatus(429);
+    }
+
+    public function test_db_kosputri_without_laravel_support_tables(): void
+    {
+        Schema::drop('password_reset_tokens');
+        Schema::table('users', function (Blueprint $table): void {
+            $table->renameColumn('name', 'nama');
+            $table->dropColumn('email_verified_at');
+            $table->string('kontak', 20)->nullable();
+            $table->enum('role', ['admin', 'penghuni']);
+            $table->boolean('aktif')->default(true);
+            $table->unsignedInteger('penghuni_id')->nullable()->unique();
+        });
+        Notification::fake();
+        $data = ['name' => 'Sandy', 'email' => 'sandy@example.com', 'password' => 'password', 'password_confirmation' => 'password', 'role' => 'admin', 'penghuni_id' => 7];
+        $this->post('/register', $data)->assertRedirect('/menunggu-pengaitan');
+        $user = User::firstOrFail();
+        $this->assertSame('penghuni', $user->role);
+        $this->assertNull($user->penghuni_id);
+        $this->post('/login', $data)->assertRedirect('/dashboard');
+        $this->get('/dashboard')->assertSee('Menunggu Pengaitan');
+        $this->get('/akses/admin')->assertForbidden();
+        $this->get('/profil')->assertSee('Sandy');
+        $this->patch('/profil', ['name' => 'Sandy Baru', 'email' => 'baru@example.com', 'current_password' => 'password'])->assertRedirect('/profil');
+        $this->assertSame('Sandy Baru', $user->refresh()->nama);
+        $this->post('/logout');
+        $this->post('/forgot-password', ['email' => $user->email])->assertSessionHas('status');
+        $notice = Notification::sent($user, ResetPassword::class)->first();
+        $this->assertNotNull($notice);
+        $reset = ['email' => $user->email, 'token' => $notice->token, 'password' => 'Baru12345', 'password_confirmation' => 'Baru12345'];
+        $this->post('/reset-password', $reset)->assertRedirect('/login');
+        $this->post('/reset-password', $reset)->assertSessionHasErrors('email');
+        $this->post('/login', $reset)->assertRedirect('/dashboard');
+    }
+}
