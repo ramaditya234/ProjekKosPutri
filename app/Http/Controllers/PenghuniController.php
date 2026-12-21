@@ -106,6 +106,13 @@ class PenghuniController extends Controller
 
     public function destroy(Penghuni $penghuni)
     {
+        // Cegah hapus jika masih memiliki riwayat penyewaan (FK ON DELETE RESTRICT)
+        if ($penghuni->penyewaan()->exists()) {
+            return redirect()
+                ->route('penghuni.index')
+                ->withErrors(['hapus' => 'Penghuni tidak bisa dihapus karena masih memiliki riwayat penyewaan.']);
+        }
+
         // Lepas relasi user agar tidak gagal foreign key constraint
         User::where('penghuni_id', $penghuni->id)->update(['penghuni_id' => null]);
 
