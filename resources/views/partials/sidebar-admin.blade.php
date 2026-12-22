@@ -40,8 +40,8 @@
     </div>
 
     {{-- 7 Menu Utama Admin & Pemilik --}}
-    <nav class="flex-1 space-y-1.5 overflow-y-auto px-4 py-5">
-        <x-sidebar-link routeName="dashboard" :active="request()->routeIs('dashboard')" label="Dashboard">
+    <nav class="flex-5 space-y-1.5 overflow-y-auto px-4 py-5">
+        <x-sidebar-link routeName="dashboard" :active="request()->routeIs('dashboard', 'kos.admin', 'kos.pemilik')" label="Dashboard">
             <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
             </svg>
@@ -52,7 +52,7 @@
                 <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
             </svg>
         </x-sidebar-link>
-
+        
         <x-sidebar-link routeName="penghuni.index" :active="request()->routeIs('penghuni.*')" label="Penghuni">
             <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
