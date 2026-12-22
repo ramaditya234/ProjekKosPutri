@@ -7,10 +7,10 @@
         'reset' => ['Atur ulang kata sandi','Gunakan kata sandi baru minimal 8 karakter.','password.update','Simpan kata sandi'],
         'profile' => ['Profil & Kata Sandi','Ubah informasi akun dan jaga keamanan akses.','kos.profile','Simpan perubahan'],
         'waiting','pending' => ['Menunggu Pengaitan',($screen === 'waiting' ? 'Pendaftaran berhasil. ' : '').'Admin akan mencocokkan identitasmu. Data sewa dan tagihan masih terkunci.',null,null],
-        'access' => ['Akun '.ucfirst($role),'Selamat datang, '.(auth()->user()->nama ?? auth()->user()->name).'.',null,null],
+        'access' => ['Akun '.ucfirst($role),'Selamat datang, '.auth()->user()->nama.'.',null,null],
     };
 @endphp
-@extends('layouts.guest')
+@extends($screen === 'access' && ($role ?? null) === 'penyewa' ? 'layouts.penyewa' : 'layouts.guest')
 
 @section('title', $title)
 
@@ -69,7 +69,7 @@
                             required
                             maxlength="100"
                             placeholder="Masukkan nama lengkap"
-                            value="{{ old('name', auth()->user()?->nama ?? auth()->user()?->name) }}"
+                            value="{{ old('name', auth()->user()?->nama) }}"
                             class="h-12 w-full rounded-full border border-black/20 bg-white px-4 text-sm text-stone-950 placeholder:text-neutral-400 focus:border-stone-950 focus:outline-none focus:ring-2 focus:ring-stone-950/10"
                         >
                     </div>

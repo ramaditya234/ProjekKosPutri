@@ -1,82 +1,68 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Catat Penyewaan</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-</head>
-<body class="bg-stone-50 text-stone-900 p-6 md:p-10">
-    <div class="max-w-2xl mx-auto">
-        <a href="{{ route('penyewaan.index') }}" class="text-sm text-stone-500 hover:text-stone-900">&larr; Kembali ke daftar</a>
-        <h1 class="text-2xl font-semibold tracking-tight mt-2 mb-6">Catat Penyewaan Baru</h1>
+@extends('layouts.app')
 
-        @if($errors->any())
-            <div class="mb-4 px-4 py-3 text-sm bg-red-50 border border-red-200 text-red-800 rounded-md">
-                <ul class="list-disc list-inside">
-                    @foreach($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
-            </div>
-        @endif
+@section('title', 'Tambah Penyewaan')
 
-        <form action="{{ route('penyewaan.store') }}" method="POST"
-              class="bg-white border border-stone-200 rounded-lg p-6 space-y-4">
+@section('content')
+    <div class="mx-auto max-w-3xl space-y-6">
+        <div>
+            <a href="{{ route('penyewaan.index') }}" class="text-sm font-medium text-neutral-500 transition hover:text-stone-950">&larr; Kembali ke penyewaan</a>
+            <h1 class="mt-3 font-display text-2xl font-semibold tracking-tight text-stone-950 sm:text-3xl">Catat Penyewaan Baru</h1>
+            <p class="mt-2 text-sm text-neutral-500">Pilih kamar dan penghuni, lalu tentukan tanggal mulai serta tarif sewa.</p>
+        </div>
+
+        <form action="{{ route('penyewaan.store') }}" method="POST" class="space-y-6 rounded-2xl border border-neutral-200 bg-white p-5 sm:p-8">
             @csrf
+
             <div>
-                <label class="block text-sm font-medium mb-1">Pilih Kamar *</label>
-                <select name="kamar_id" required class="w-full border border-stone-300 rounded-md px-3 py-2 text-sm bg-white">
-                    <option value="">-- Pilih kamar --</option>
-                    @foreach($kamar as $k)
-                        @php $terpakai = in_array($k->id, $kamarTerpakai); @endphp
-                        <option value="{{ $k->id }}" {{ old('kamar_id') == $k->id ? 'selected' : '' }}>
-                            {{ $k->kode }} — {{ $k->kelasKamar->nama ?? '-' }} (Rp {{ number_format($k->kelasKamar->harga_kamar ?? 0, 0, ',', '.') }})
-                            {{ $terpakai ? '[SEDANG DITEMPATI]' : '[Kosong]' }}
+                <label for="kamar_id" class="mb-2 block text-sm font-medium text-stone-800">Kamar <span class="text-red-600">*</span></label>
+                <select id="kamar_id" name="kamar_id" required class="w-full rounded-xl border border-neutral-300 bg-white px-4 py-3 text-sm outline-none transition focus:border-stone-700 focus:ring-2 focus:ring-stone-200">
+                    <option value="">Pilih kamar</option>
+                    @foreach($kamar as $itemKamar)
+                        @php $terpakai = in_array($itemKamar->id, $kamarTerpakai); @endphp
+                        <option value="{{ $itemKamar->id }}" @selected(old('kamar_id') == $itemKamar->id) @disabled($terpakai)>
+                            {{ $itemKamar->kode }} — {{ $itemKamar->kelasKamar->nama ?? '-' }} · Rp{{ number_format($itemKamar->kelasKamar->harga_kamar ?? 0, 0, ',', '.') }}{{ $terpakai ? ' (Sedang ditempati)' : '' }}
                         </option>
                     @endforeach
                 </select>
+                @error('kamar_id')<p class="mt-1.5 text-xs text-red-600">{{ $message }}</p>@enderror
             </div>
 
             <div>
-                <label class="block text-sm font-medium mb-1">Pilih Penghuni *</label>
-                <select name="penghuni_id" required class="w-full border border-stone-300 rounded-md px-3 py-2 text-sm bg-white">
-                    <option value="">-- Pilih penghuni --</option>
-                    @foreach($penghuni as $p)
-                        @php $sedangSewa = in_array($p->id, $penghuniAktif); @endphp
-                        <option value="{{ $p->id }}" {{ old('penghuni_id') == $p->id ? 'selected' : '' }}>
-                            {{ $p->nama }} ({{ $p->kontak }})
-                            {{ $sedangSewa ? '[SEWA AKTIF]' : '' }}
+                <label for="penghuni_id" class="mb-2 block text-sm font-medium text-stone-800">Penghuni <span class="text-red-600">*</span></label>
+                <select id="penghuni_id" name="penghuni_id" required class="w-full rounded-xl border border-neutral-300 bg-white px-4 py-3 text-sm outline-none transition focus:border-stone-700 focus:ring-2 focus:ring-stone-200">
+                    <option value="">Pilih penghuni</option>
+                    @foreach($penghuni as $itemPenghuni)
+                        @php $sedangSewa = in_array($itemPenghuni->id, $penghuniAktif); @endphp
+                        <option value="{{ $itemPenghuni->id }}" @selected(old('penghuni_id') == $itemPenghuni->id) @disabled($sedangSewa)>
+                            {{ $itemPenghuni->nama }} — {{ $itemPenghuni->kontak }}{{ $sedangSewa ? ' (Memiliki sewa aktif)' : '' }}
                         </option>
                     @endforeach
                 </select>
+                @error('penghuni_id')<p class="mt-1.5 text-xs text-red-600">{{ $message }}</p>@enderror
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <div>
-                    <label class="block text-sm font-medium mb-1">Tanggal Mulai *</label>
-                    <input type="date" name="mulai" value="{{ old('mulai', date('Y-m-d')) }}" required
-                           class="w-full border border-stone-300 rounded-md px-3 py-2 text-sm">
+                    <label for="mulai" class="mb-2 block text-sm font-medium text-stone-800">Tanggal mulai <span class="text-red-600">*</span></label>
+                    <input id="mulai" type="date" name="mulai" value="{{ old('mulai', today()->toDateString()) }}" required class="w-full rounded-xl border border-neutral-300 px-4 py-3 text-sm outline-none transition focus:border-stone-700 focus:ring-2 focus:ring-stone-200">
+                    @error('mulai')<p class="mt-1.5 text-xs text-red-600">{{ $message }}</p>@enderror
                 </div>
                 <div>
-                    <label class="block text-sm font-medium mb-1">Masa Sewa (bulan)</label>
-                    <input type="number" name="masa_sewa" min="1" value="{{ old('masa_sewa', 1) }}" placeholder="Default 1"
-                           class="w-full border border-stone-300 rounded-md px-3 py-2 text-sm">
+                    <label for="masa_sewa" class="mb-2 block text-sm font-medium text-stone-800">Durasi (bulan)</label>
+                    <input id="masa_sewa" type="number" name="masa_sewa" min="1" value="{{ old('masa_sewa', 1) }}" class="w-full rounded-xl border border-neutral-300 px-4 py-3 text-sm outline-none transition focus:border-stone-700 focus:ring-2 focus:ring-stone-200">
+                    @error('masa_sewa')<p class="mt-1.5 text-xs text-red-600">{{ $message }}</p>@enderror
                 </div>
                 <div>
-                    <label class="block text-sm font-medium mb-1">Tarif Sewa (opsional)</label>
-                    <input type="number" name="tarif" min="0" value="{{ old('tarif') }}" placeholder="Otomatis dari kelas kamar"
-                           class="w-full border border-stone-300 rounded-md px-3 py-2 text-sm">
+                    <label for="tarif" class="mb-2 block text-sm font-medium text-stone-800">Tarif per bulan</label>
+                    <input id="tarif" type="number" name="tarif" min="0" step="1000" value="{{ old('tarif') }}" placeholder="Otomatis dari kelas kamar" class="w-full rounded-xl border border-neutral-300 px-4 py-3 text-sm outline-none transition focus:border-stone-700 focus:ring-2 focus:ring-stone-200">
+                    @error('tarif')<p class="mt-1.5 text-xs text-red-600">{{ $message }}</p>@enderror
                 </div>
             </div>
 
-            <div class="pt-2">
-                <button type="submit"
-                        class="px-5 py-2 text-sm font-medium bg-stone-900 text-white rounded-md hover:bg-stone-700">
-                    Simpan Penyewaan
-                </button>
+            <div class="flex flex-col-reverse gap-3 border-t border-neutral-200 pt-5 sm:flex-row sm:justify-end">
+                <a href="{{ route('penyewaan.index') }}" class="inline-flex h-11 items-center justify-center rounded-full border border-neutral-300 px-5 text-sm font-medium text-stone-700 transition hover:bg-neutral-100">Batal</a>
+                <button type="submit" class="btn-aisya-dark inline-flex h-11 items-center justify-center rounded-full border border-black/20 px-6 text-sm font-medium text-white transition hover:opacity-90">Simpan Penyewaan</button>
             </div>
         </form>
     </div>
-</body>
-</html>
+@endsection

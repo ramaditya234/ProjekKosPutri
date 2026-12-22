@@ -5,10 +5,10 @@ namespace Tests\Feature;
 use App\Models\User;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Schema;
-use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class SandyAuthTest extends TestCase
@@ -70,24 +70,27 @@ class SandyAuthTest extends TestCase
     }
 
     public function test_role_boundaries(): void
-{
-    $this->roles();
-    $penghuniId = DB::table('penghuni')->insertGetId([
-        'nama' => 'Penghuni Uji',
-        'kontak' => '081200000000',
-    ]);
-
-    foreach (['pemilik', 'admin', 'penghuni'] as $role) {
-        $user = User::factory()->create([
-            'role' => $role,
-            'penghuni_id' => $role === 'penghuni' ? $penghuniId : null,
+    {
+        $this->roles();
+        $penghuniId = DB::table('penghuni')->insertGetId([
+            'nama' => 'Penghuni Uji',
+            'kontak' => '081200000000',
         ]);
-        $routeRole = $role === 'penghuni' ? 'penyewa' : $role;
-        $this->actingAs($user)->get('/dashboard')->assertRedirect('/akses/'.$routeRole);
-        $this->get('/akses/'.$routeRole)->assertOk();
-        $this->get($role === 'admin' ? '/akses/pemilik' : '/akses/admin')->assertForbidden();
+
+        foreach (['pemilik', 'admin', 'penghuni'] as $role) {
+            $user = User::factory()->create([
+                'role' => $role,
+                'penghuni_id' => $role === 'penghuni' ? $penghuniId : null,
+            ]);
+            $routeRole = $role === 'penghuni' ? 'penyewa' : $role;
+            $this->actingAs($user)->get('/dashboard')->assertRedirect('/akses/'.$routeRole);
+            $response = $this->get('/akses/'.$routeRole)->assertOk();
+            if ($routeRole === 'penyewa') {
+                $response->assertSee('Portal Penyewa');
+            }
+            $this->get($role === 'admin' ? '/akses/pemilik' : '/akses/admin')->assertForbidden();
+        }
     }
-}
 
     public function test_disabled_account(): void
     {
@@ -133,7 +136,7 @@ class SandyAuthTest extends TestCase
     public function test_db_kosputri_without_laravel_support_tables(): void
     {
         Schema::drop('password_reset_tokens');
-    
+
         Notification::fake();
         $data = ['name' => 'Sandy', 'email' => 'sandy@example.com', 'password' => 'password', 'password_confirmation' => 'password', 'role' => 'admin', 'penghuni_id' => 7];
         $this->post('/register', $data)->assertRedirect('/menunggu-pengaitan');
