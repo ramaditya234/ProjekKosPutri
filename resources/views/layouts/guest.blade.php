@@ -14,23 +14,24 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @stack('styles')
 </head>
-<body class="min-h-screen bg-neutral-100 font-sans text-stone-950 antialiased">
-    <div class="flex min-h-screen flex-col items-center justify-center px-4 py-10">
+<body class="relative min-h-screen bg-stone-950 bg-cover bg-center bg-fixed font-sans text-stone-950 antialiased" style="background-image: url('{{ asset('images/kos-bg.jpg') }}');">
+    <div class="fixed inset-0 bg-black/45 backdrop-blur-[2px]" aria-hidden="true"></div>
+    <div class="relative z-10 flex min-h-screen flex-col items-center justify-center px-4 py-10">
         {{-- Brand --}}
         <a href="{{ url('/') }}" class="mb-6 flex items-center gap-3">
-            <div class="btn-aisya-dark flex h-12 w-12 items-center justify-center rounded-full text-white">
+            <div class="btn-aisya-dark flex h-12 w-12 items-center justify-center rounded-full border border-white/20 text-white">
                 <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
                 </svg>
             </div>
-            <div class="leading-tight">
-                <p class="font-display text-lg font-semibold text-stone-950">Kos Putri Aisya</p>
-                <p class="text-xs text-black/60">Sistem Informasi Manajemen Kos</p>
+            <div class="leading-tight drop-shadow-sm">
+                <p class="font-display text-lg font-semibold text-white">Kos Putri Aisya</p>
+                <p class="text-xs text-white/80">Sistem Informasi Manajemen Kos</p>
             </div>
         </a>
 
         {{-- Kartu Form --}}
-        <div class="w-full max-w-md rounded-2xl border border-neutral-200 bg-white p-6 shadow-sm sm:p-8">
+        <div class="w-full max-w-[476px] rounded-[20px] border border-neutral-200 bg-white px-5 pt-5 pb-8 shadow-[0px_9px_18px_0px_rgba(0,0,0,0.18),inset_0px_2px_4px_0px_rgba(255,255,255,0.18)] sm:px-7">
             @if(session()->hasAny(['success', 'error', 'warning', 'info']) || $errors->any())
                 <div class="mb-5">
                     @include('partials.flash-alerts')
@@ -44,7 +45,7 @@
             @endif
         </div>
 
-        <p class="mt-6 text-center text-xs text-neutral-500">
+        <p class="mt-6 text-center text-xs text-white/80 drop-shadow-sm">
             © {{ date('Y') }} Kos Putri Aisya
         </p>
     </div>

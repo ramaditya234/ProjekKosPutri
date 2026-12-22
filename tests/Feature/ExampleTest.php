@@ -8,12 +8,11 @@ use Tests\TestCase;
 class ExampleTest extends TestCase
 {
     /**
-     * A basic test example.
+     * Root redirects guests to login and the login page renders cleanly.
      */
-    public function test_the_application_returns_a_successful_response(): void
+    public function test_root_redirects_to_login_and_login_page_loads(): void
     {
-        $response = $this->get('/');
-
-        $response->assertStatus(200);
+        $this->get('/')->assertRedirect(route('login'));
+        $this->get(route('login'))->assertOk();
     }
 }
