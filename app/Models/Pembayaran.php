@@ -10,23 +10,23 @@ class Pembayaran extends Model
     use HasFactory;
 
     protected $table = 'pembayaran';
-    public $timestamps = false;
 
     protected $fillable = [
         'tagihan_id',
         'users_id',
         'nominal',
         'tgl_transfer',
-        'metode_pmbyrn',
-        'bkti_tf',
+        'metode_pembayaran',
+        'bukti_tf',
         'status',
-        'create_at',
+        'created_at',
     ];
 
     protected $casts = [
         'nominal' => 'decimal:2',
         'tgl_transfer' => 'date',
-        'create_at' => 'datetime',
+        'created_at' => 'datetime',
+        'updated_at' => 'datetime',
     ];
 
     public function tagihan()

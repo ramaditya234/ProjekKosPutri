@@ -10,9 +10,8 @@ class KelasKamar extends Model
     use HasFactory;
 
     protected $table = 'kelas_kamar';
-    public $timestamps = false;
 
-    protected $fillable = ['nama', 'harga_kamar', 'aktif'];
+    protected $fillable = ['nama', 'ukuran', 'harga_kamar', 'fasilitas_umum', 'aktif'];
 
     protected $casts = [
         'harga_kamar' => 'decimal:2',

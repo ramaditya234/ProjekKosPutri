@@ -10,7 +10,6 @@ class Penghuni extends Model
     use HasFactory;
 
     protected $table = 'penghuni';
-    public $timestamps = false;
 
     protected $fillable = [
         'nama',
