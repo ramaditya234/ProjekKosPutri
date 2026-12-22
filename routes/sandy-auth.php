@@ -21,9 +21,11 @@ Route::middleware('auth')->group(function (): void {
         Route::get('/dashboard', [Account::class, 'home'])->name('dashboard');
         Route::view('/profil', 'sandy.account', ['screen' => 'profile'])->name('kos.profile');
         Route::patch('/profil', [Account::class, 'update'])->middleware('throttle:8,1');
-        foreach (['admin', 'pemilik', 'penyewa'] as $role) {
-            Route::view('/akses/'.$role, 'sandy.account', ['screen' => 'access', 'role' => $role])
-                ->middleware(RequireKosRole::class.':'.$role)->name('kos.'.$role);
-        }
+        Route::view('/akses/admin', 'admin.dashboard')
+            ->middleware(RequireKosRole::class.':admin')->name('kos.admin');
+        Route::view('/akses/pemilik', 'admin.dashboard')
+            ->middleware(RequireKosRole::class.':pemilik')->name('kos.pemilik');
+        Route::view('/akses/penyewa', 'sandy.account', ['screen' => 'access', 'role' => 'penyewa'])
+            ->middleware(RequireKosRole::class.':penyewa')->name('kos.penyewa');
     });
 });
