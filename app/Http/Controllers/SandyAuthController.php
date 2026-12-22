@@ -12,21 +12,20 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Password;
-use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Schema; // Tetap dipakai oleh method broker() di bawah
 use Illuminate\Support\Str;
 
 class SandyAuthController extends Controller
 {
     public function register(KosAccountRequest $request): RedirectResponse
     {
+        // Langsung isi kolom baku tabel users; input form tetap 'name' sesuai KosAccountRequest
         $user = new User;
-        $usesNama = Schema::hasColumn('users', 'nama');
-        $user->setAttribute($usesNama ? 'nama' : 'name', $request->input('name'));
+        $user->nama = $request->input('name');
         $user->email = $request->input('email');
         $user->password = $request->input('password');
-        if (Schema::hasColumn('users', 'role')) {
-            $user->role = $usesNama ? 'penghuni' : config('kos_login.tenant_role', 'penyewa');
-        }
+        $user->role = 'penghuni'; // Dikunci ke 'penghuni' agar muncul di daftar pengaitan Admin
+        $user->aktif = true;
         $user->save();
 
         return to_route('kos.waiting');
@@ -61,15 +60,15 @@ class SandyAuthController extends Controller
     public function update(KosAccountRequest $request): RedirectResponse
     {
         $user = $request->user();
-        $user->setAttribute(array_key_exists('nama', $user->getAttributes()) ? 'nama' : 'name', $request->input('name'));
+        $user->nama = $request->input('name'); 
         $user->email = $request->input('email');
-        if ($user->isDirty('email') && array_key_exists('email_verified_at', $user->getAttributes())) {
-            $user->email_verified_at = null;
-        }
+
         if ($request->filled('password')) {
             $user->password = $request->password;
+        
             $user->setRememberToken(Str::random(60));
         }
+
         $user->save();
         $request->session()->regenerate();
 

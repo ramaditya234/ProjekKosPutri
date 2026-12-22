@@ -18,11 +18,11 @@ class RiwayatVerif extends Model
         'status_awal',
         'status_akhir',
         'alasan',
-        'create_at',
+        'created_at',
     ];
 
     protected $casts = [
-        'create_at' => 'datetime',
+        'created_at' => 'datetime',
     ];
 
     public function pembayaran()

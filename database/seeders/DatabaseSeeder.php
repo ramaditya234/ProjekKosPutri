@@ -16,6 +16,20 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
+        // Akun awal Pemilik Kos (password polos otomatis di-hash oleh cast 'hashed' di User.php)
+        User::firstOrCreate(
+            ['email' => 'pemilik@kosputri.test'],
+            [
+                'penghuni_id' => null,
+                'nama' => 'Pemilik Kos',
+                'password' => 'password123',
+                'kontak' => '081211112222',
+                'role' => 'pemilik',
+                'aktif' => true,
+            ]
+        );
+
+        // Akun awal Admin Kos
         $admin = User::firstOrCreate(
             ['email' => 'admin@kosputri.test'],
             [
@@ -28,6 +42,7 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
+        // Data master kelas kamar & 1 unit kamar contoh
         $kelas = KelasKamar::firstOrCreate(
             ['nama' => 'Reguler'],
             ['harga_kamar' => 750000, 'aktif' => true]
@@ -43,6 +58,7 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
+        // Data biodata penghuni contoh & akun loginnya yang sudah dikaitkan (penghuni_id terisi)
         $penghuni = Penghuni::firstOrCreate(
             ['nik' => '3404010000000001'],
             [
@@ -67,6 +83,7 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
+        // Contoh kontrak sewa aktif & tagihan yang sudah lunas
         $penyewaan = Penyewaan::firstOrCreate(
             ['penghuni_id' => $penghuni->id, 'kamar_id' => $kamar->id, 'mulai' => '2026-12-01'],
             [
@@ -83,27 +100,30 @@ class DatabaseSeeder extends Seeder
                 'periode_akhir' => '2026-12-31',
                 'jatuh_tempo' => '2026-12-10',
                 'nominal' => 750000,
+                'status_tagihan' => 'lunas', // Diselaraskan dengan enum status_tagihan
             ]
         );
 
+        // Contoh pembayaran terverifikasi (kolom & enum sudah sesuai diagram)
         $pembayaran = Pembayaran::firstOrCreate(
             ['tagihan_id' => $tagihan->id, 'users_id' => $userPenghuni->id],
             [
                 'nominal' => 750000,
                 'tgl_transfer' => '2026-12-05',
-                'metode_pmbyrn' => 'Transfer Bank',
-                'bkti_tf' => null,
-                'status' => 'terverifikasi',
-                'create_at' => now(),
+                'metode_pembayaran' => 'Transfer Bank',
+                'bukti_tf' => null,
+                'status' => 'diterima',
+                'created_at' => now(),
             ]
         );
 
+        // Contoh log audit verifikasi (memperbaiki typo create_at & enum lama pending/terverifikasi)
         RiwayatVerif::firstOrCreate(
-            ['pembayaran_id' => $pembayaran->id, 'users_id' => $admin->id, 'status_akhir' => 'terverifikasi'],
+            ['pembayaran_id' => $pembayaran->id, 'users_id' => $admin->id, 'status_akhir' => 'diterima'],
             [
-                'status_awal' => 'pending',
+                'status_awal' => 'menunggu',
                 'alasan' => 'Bukti transfer sesuai',
-                'create_at' => now(),
+                'created_at' => now(),
             ]
         );
     }

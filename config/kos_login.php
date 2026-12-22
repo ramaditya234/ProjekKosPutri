@@ -1,3 +1,3 @@
 <?php
 
-return ['tenant_role' => 'penyewa'];
+return ['tenant_role' => 'penghuni'];

@@ -18,6 +18,7 @@ class Tagihan extends Model
         'periode_akhir',
         'jatuh_tempo',
         'nominal',
+        'status_tagihan',
     ];
 
     protected $casts = [

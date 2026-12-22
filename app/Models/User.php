@@ -10,8 +10,8 @@ class User extends Authenticatable
 {
     use HasFactory, Notifiable;
 
-    protected $table = 'user';
-    public $timestamps = false;
+    protected $table = 'users';
+
 
     protected $fillable = [
         'penghuni_id',
@@ -23,7 +23,7 @@ class User extends Authenticatable
         'aktif',
     ];
 
-    protected $hidden = ['password'];
+    protected $hidden = ['password', 'remember_token'];
 
     protected $casts = [
         'aktif' => 'boolean',

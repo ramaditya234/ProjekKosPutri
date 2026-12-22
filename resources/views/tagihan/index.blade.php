@@ -91,6 +91,10 @@
                                     <span class="px-2 py-0.5 text-xs bg-red-50 border border-red-200 text-red-700 rounded">
                                         Menunggak
                                     </span>
+                                @elseif($t->status_hitung === 'menunggu_verifikasi')
+                                    <span class="px-2 py-0.5 text-xs bg-sky-50 border border-sky-200 text-sky-700 rounded">
+                                        Menunggu Verifikasi
+                                    </span>
                                 @else
                                     <span class="px-2 py-0.5 text-xs bg-amber-50 border border-amber-200 text-amber-700 rounded">
                                         Belum Bayar

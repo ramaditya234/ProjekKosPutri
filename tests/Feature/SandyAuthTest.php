@@ -8,6 +8,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class SandyAuthTest extends TestCase
@@ -25,7 +26,7 @@ class SandyAuthTest extends TestCase
     {
         if (! Schema::hasColumn('users', 'role')) {
             Schema::table('users', function (Blueprint $table): void {
-                $table->string('role')->default('penyewa');
+                $table->string('role')->default('penghuni');
                 $table->integer('penghuni_id')->nullable();
                 $table->boolean('aktif')->default(true);
             });
@@ -62,22 +63,31 @@ class SandyAuthTest extends TestCase
         $this->roles();
         $this->post('/register', ['name' => 'Sandy', 'email' => 'a@example.com', 'password' => 'password', 'password_confirmation' => 'password', 'role' => 'admin', 'penghuni_id' => 9])->assertRedirect('/menunggu-pengaitan');
         $user = User::firstOrFail();
-        $this->assertSame('penyewa', $user->role);
+        $this->assertSame('penghuni', $user->role);
         $this->assertNull($user->penghuni_id);
         $this->actingAs($user)->get('/akses/admin')->assertForbidden();
         $this->get('/akses/penyewa')->assertForbidden();
     }
 
     public function test_role_boundaries(): void
-    {
-        $this->roles();
-        foreach (['pemilik', 'admin', 'penyewa'] as $role) {
-            $user = User::factory()->create(['role' => $role, 'penghuni_id' => $role === 'penyewa' ? 1 : null]);
-            $this->actingAs($user)->get('/dashboard')->assertRedirect('/akses/'.$role);
-            $this->get('/akses/'.$role)->assertOk();
-            $this->get($role === 'admin' ? '/akses/pemilik' : '/akses/admin')->assertForbidden();
-        }
+{
+    $this->roles();
+    $penghuniId = DB::table('penghuni')->insertGetId([
+        'nama' => 'Penghuni Uji',
+        'kontak' => '081200000000',
+    ]);
+
+    foreach (['pemilik', 'admin', 'penghuni'] as $role) {
+        $user = User::factory()->create([
+            'role' => $role,
+            'penghuni_id' => $role === 'penghuni' ? $penghuniId : null,
+        ]);
+        $routeRole = $role === 'penghuni' ? 'penyewa' : $role;
+        $this->actingAs($user)->get('/dashboard')->assertRedirect('/akses/'.$routeRole);
+        $this->get('/akses/'.$routeRole)->assertOk();
+        $this->get($role === 'admin' ? '/akses/pemilik' : '/akses/admin')->assertForbidden();
     }
+}
 
     public function test_disabled_account(): void
     {
@@ -123,14 +133,7 @@ class SandyAuthTest extends TestCase
     public function test_db_kosputri_without_laravel_support_tables(): void
     {
         Schema::drop('password_reset_tokens');
-        Schema::table('users', function (Blueprint $table): void {
-            $table->renameColumn('name', 'nama');
-            $table->dropColumn('email_verified_at');
-            $table->string('kontak', 20)->nullable();
-            $table->enum('role', ['admin', 'penghuni']);
-            $table->boolean('aktif')->default(true);
-            $table->unsignedInteger('penghuni_id')->nullable()->unique();
-        });
+    
         Notification::fake();
         $data = ['name' => 'Sandy', 'email' => 'sandy@example.com', 'password' => 'password', 'password_confirmation' => 'password', 'role' => 'admin', 'penghuni_id' => 7];
         $this->post('/register', $data)->assertRedirect('/menunggu-pengaitan');
