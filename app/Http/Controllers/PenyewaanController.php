@@ -3,21 +3,76 @@
 namespace App\Http\Controllers;
 
 use App\Models\Kamar;
+use App\Models\Pembayaran;
 use App\Models\Penghuni;
 use App\Models\Penyewaan;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\View\View;
 
 class PenyewaanController extends Controller
 {
-    public function index()
+    public function index(Request $request): View
     {
-        $penyewaan = Penyewaan::with(['kamar.kelasKamar', 'penghuni'])
-            ->orderByRaw("FIELD(status, 'aktif', 'selesai')")
-            ->orderByDesc('mulai')
-            ->get();
+        $filters = $request->validate([
+            'q' => ['nullable', 'string', 'max:100'],
+            'status' => ['nullable', 'in:semua,aktif,selesai,dibatalkan'],
+            'page' => ['nullable', 'integer', 'min:1'],
+        ]);
+        $search = trim($filters['q'] ?? '');
+        $status = $filters['status'] ?? 'semua';
 
-        return view('penyewaan.index', compact('penyewaan'));
+        $penyewaan = Penyewaan::query()
+            ->with(['kamar.kelasKamar', 'penghuni'])
+            ->withCount('tagihan')
+            ->when($status !== 'semua', fn ($query) => $query->where('status', $status))
+            ->when($search !== '', function ($query) use ($search): void {
+                $query->where(function ($query) use ($search): void {
+                    $query->whereHas('penghuni', fn ($query) => $query->where('nama', 'like', "%{$search}%"))
+                        ->orWhereHas('kamar', fn ($query) => $query->where('kode', 'like', "%{$search}%"));
+                });
+            })
+            ->orderByRaw("CASE status WHEN 'aktif' THEN 0 WHEN 'selesai' THEN 1 ELSE 2 END")
+            ->orderByDesc('mulai')
+            ->paginate(10)
+            ->withQueryString();
+
+        $jumlahKamarTerisi = Kamar::query()
+            ->where('aktif', true)
+            ->whereHas('penyewaan', fn ($query) => $query->where('status', 'aktif'))
+            ->count();
+        $jumlahKamarTersedia = Kamar::query()
+            ->where('aktif', true)
+            ->whereDoesntHave('penyewaan', fn ($query) => $query->where('status', 'aktif'))
+            ->count();
+
+        $hariIni = today();
+        $batasJatuhTempo = $hariIni->copy()->addDays(7);
+        $segeraJatuhTempo = Penyewaan::query()
+            ->where('status', 'aktif')
+            ->get(['mulai', 'masa_sewa'])
+            ->filter(function (Penyewaan $sewa) use ($hariIni, $batasJatuhTempo): bool {
+                $tanggalAkhir = Carbon::parse($sewa->mulai)->addMonthsNoOverflow((int) $sewa->masa_sewa);
+
+                return $tanggalAkhir->greaterThanOrEqualTo($hariIni)
+                    && $tanggalAkhir->lessThanOrEqualTo($batasJatuhTempo);
+            })
+            ->count();
+
+        $totalPendapatan = Pembayaran::query()
+            ->where('status', 'diterima')
+            ->whereBetween('tgl_transfer', [now()->startOfMonth()->toDateString(), now()->endOfMonth()->toDateString()])
+            ->sum('nominal');
+
+        return view('penyewaan.index', compact(
+            'penyewaan',
+            'search',
+            'status',
+            'jumlahKamarTerisi',
+            'jumlahKamarTersedia',
+            'segeraJatuhTempo',
+            'totalPendapatan',
+        ));
     }
 
     public function create()
@@ -67,7 +122,7 @@ class PenyewaanController extends Controller
                 ->withErrors(['penghuni_id' => 'Penghuni ini masih memiliki penyewaan aktif. Satu penghuni tidak bisa menyewa dua kamar aktif sekaligus.']);
         }
 
-        if (!isset($validated['tarif']) || $validated['tarif'] === null) {
+        if (! isset($validated['tarif']) || $validated['tarif'] === null) {
             $kamar = Kamar::with('kelasKamar')->findOrFail($validated['kamar_id']);
             $validated['tarif'] = $kamar->kelasKamar->harga_kamar ?? 0;
         }
@@ -90,7 +145,7 @@ class PenyewaanController extends Controller
         $tanggalMulai = Carbon::parse($penyewaan->mulai)->toDateString();
 
         $validated = $request->validate([
-            'selesai' => 'nullable|date|after_or_equal:' . $tanggalMulai,
+            'selesai' => 'nullable|date|after_or_equal:'.$tanggalMulai,
         ]);
 
         $penyewaan->update([
@@ -103,6 +158,12 @@ class PenyewaanController extends Controller
 
     public function destroy(Penyewaan $penyewaan)
     {
+        if ($penyewaan->tagihan()->exists()) {
+            return back()->withErrors([
+                'delete' => 'Penyewaan tidak dapat dihapus karena sudah memiliki riwayat tagihan.',
+            ]);
+        }
+
         $penyewaan->delete();
 
         return redirect()->route('penyewaan.index')->with('success', 'Data penyewaan berhasil dihapus.');

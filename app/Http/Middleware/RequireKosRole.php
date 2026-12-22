@@ -30,7 +30,8 @@ class RequireKosRole
     public function handle(Request $request, Closure $next, ?string $required = null): Response
     {
         $role = self::role($request->user());
-        abort_unless($role !== '' && ($required === null || $required === $role), 403);
+        $allowedRoles = $required === null ? [] : explode('|', $required);
+        abort_unless($role !== '' && ($required === null || in_array($role, $allowedRoles, true)), 403);
 
         return $next($request);
     }
