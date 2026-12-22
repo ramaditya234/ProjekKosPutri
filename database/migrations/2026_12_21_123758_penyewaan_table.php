@@ -17,9 +17,11 @@ return new class extends Migration
             $table->foreignId('kamar_id')->constrained('kamar')->restrictOnDelete();
             $table->date('mulai');
             $table->date('selesai')->nullable();
-            $table->unsignedInteger('masa_sewa');
+            $table->unsignedInteger('masa_sewa')->default(1);
             $table->decimal('tarif', 12, 2);
-            $table->string('status', 20)->default('aktif');
+            $table->decimal('biaya_tambahan', 12, 2)->nullable();
+            $table->enum('status', ['aktif', 'selesai', 'dibatalkan'])->default('aktif');
+            $table->timestamps();
         });
     }
 

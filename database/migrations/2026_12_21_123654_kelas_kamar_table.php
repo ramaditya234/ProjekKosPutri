@@ -11,11 +11,14 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('kelas_kamar', function (Blueprint $table){
+        Schema::create('kelas_kamar', function (Blueprint $table) {
             $table->id();
-            $table->string('nama', 50)->unique();
+            $table->string('nama', 80)->unique();
+            $table->string('ukuran', 30)->nullable();
             $table->decimal('harga_kamar', 12, 2);
+            $table->text('fasilitas_umum')->nullable();
             $table->boolean('aktif')->default(true);
+            $table->timestamps();
         });
     }
 

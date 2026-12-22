@@ -10,7 +10,6 @@ class Kamar extends Model
     use HasFactory;
 
     protected $table = 'kamar';
-    public $timestamps = false;
 
     protected $fillable = ['kelas_id', 'kode', 'fasilitas', 'skema_listrik', 'aktif'];
 

@@ -42,10 +42,35 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        // Data master kelas kamar & 1 unit kamar contoh
+        // Data master kelas kamar dari referensi db_kosputri.sql & 1 unit kamar contoh
+        KelasKamar::firstOrCreate(
+            ['nama' => 'AC 3 x 3'],
+            [
+                'ukuran' => '3 x 3 m',
+                'harga_kamar' => 1000000,
+                'fasilitas_umum' => 'AC, kamar mandi dalam, isian',
+                'aktif' => true,
+            ]
+        );
+
+        KelasKamar::firstOrCreate(
+            ['nama' => 'Non-AC 3,5 x 4'],
+            [
+                'ukuran' => '3,5 x 4 m',
+                'harga_kamar' => 800000,
+                'fasilitas_umum' => 'Kamar mandi dalam, isian',
+                'aktif' => true,
+            ]
+        );
+
         $kelas = KelasKamar::firstOrCreate(
-            ['nama' => 'Reguler'],
-            ['harga_kamar' => 750000, 'aktif' => true]
+            ['nama' => 'Non-AC 3 x 3,5'],
+            [
+                'ukuran' => '3 x 3,5 m',
+                'harga_kamar' => 700000,
+                'fasilitas_umum' => 'Kamar mandi dalam, isian',
+                'aktif' => true,
+            ]
         );
 
         $kamar = Kamar::firstOrCreate(
@@ -89,7 +114,7 @@ class DatabaseSeeder extends Seeder
             [
                 'selesai' => '2027-01-01',
                 'masa_sewa' => 1,
-                'tarif' => 750000,
+                'tarif' => $kelas->harga_kamar,
                 'status' => 'aktif',
             ]
         );
@@ -99,7 +124,7 @@ class DatabaseSeeder extends Seeder
             [
                 'periode_akhir' => '2026-12-31',
                 'jatuh_tempo' => '2026-12-10',
-                'nominal' => 750000,
+                'nominal' => $kelas->harga_kamar,
                 'status_tagihan' => 'lunas', // Diselaraskan dengan enum status_tagihan
             ]
         );
@@ -108,7 +133,7 @@ class DatabaseSeeder extends Seeder
         $pembayaran = Pembayaran::firstOrCreate(
             ['tagihan_id' => $tagihan->id, 'users_id' => $userPenghuni->id],
             [
-                'nominal' => 750000,
+                'nominal' => $kelas->harga_kamar,
                 'tgl_transfer' => '2026-12-05',
                 'metode_pembayaran' => 'Transfer Bank',
                 'bukti_tf' => null,

@@ -10,7 +10,6 @@ class Pembayaran extends Model
     use HasFactory;
 
     protected $table = 'pembayaran';
-    public $timestamps = false;
 
     protected $fillable = [
         'tagihan_id',
@@ -27,6 +26,7 @@ class Pembayaran extends Model
         'nominal' => 'decimal:2',
         'tgl_transfer' => 'date',
         'created_at' => 'datetime',
+        'updated_at' => 'datetime',
     ];
 
     public function tagihan()

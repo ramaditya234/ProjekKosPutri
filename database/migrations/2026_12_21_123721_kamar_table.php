@@ -18,6 +18,7 @@ return new class extends Migration
             $table->string('skema_listrik', 50)->nullable();
             $table->text('fasilitas')->nullable();
             $table->boolean('aktif')->default(true);
+            $table->timestamps();
         });
     }
 

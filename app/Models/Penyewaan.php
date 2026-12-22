@@ -10,7 +10,6 @@ class Penyewaan extends Model
     use HasFactory;
 
     protected $table = 'penyewaan';
-    public $timestamps = false;
 
     protected $fillable = [
         'penghuni_id',
@@ -19,6 +18,7 @@ class Penyewaan extends Model
         'selesai',
         'masa_sewa',
         'tarif',
+        'biaya_tambahan',
         'status',
     ];
 
@@ -27,6 +27,7 @@ class Penyewaan extends Model
         'selesai' => 'date',
         'masa_sewa' => 'integer',
         'tarif' => 'decimal:2',
+        'biaya_tambahan' => 'decimal:2',
     ];
 
     public function penghuni()

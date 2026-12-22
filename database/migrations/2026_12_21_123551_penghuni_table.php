@@ -16,10 +16,11 @@ return new class extends Migration
             $table->string('nama', 100);
             $table->string('nik', 20)->nullable()->unique();
             $table->text('alamat')->nullable();
-            $table->string('kontak', 20);
+            $table->string('kontak', 30);
             $table->string('kontak_darurat', 20)->nullable();
-            $table->string('pekerjaan', 50)->nullable();
+            $table->string('pekerjaan', 60)->nullable();
             $table->string('foto_ktp', 255)->nullable();
+            $table->timestamps();
         });
       
         Schema::table('users', function (Blueprint $table) {
