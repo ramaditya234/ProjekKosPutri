@@ -7,6 +7,7 @@ use App\Models\Pembayaran;
 use App\Models\Penghuni;
 use App\Models\Penyewaan;
 use Carbon\Carbon;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -64,6 +65,23 @@ class PenyewaanController extends Controller
             ->whereBetween('tgl_transfer', [now()->startOfMonth()->toDateString(), now()->endOfMonth()->toDateString()])
             ->sum('nominal');
 
+        $kamarTerpakai = Penyewaan::query()
+            ->where('status', 'aktif')
+            ->pluck('kamar_id')
+            ->all();
+        $penghuniAktif = Penyewaan::query()
+            ->where('status', 'aktif')
+            ->pluck('penghuni_id')
+            ->all();
+        $kamar = Kamar::query()
+            ->with('kelasKamar')
+            ->where('aktif', true)
+            ->orderBy('kode')
+            ->get();
+        $penghuni = Penghuni::query()
+            ->orderBy('nama')
+            ->get();
+
         return view('penyewaan.index', compact(
             'penyewaan',
             'search',
@@ -72,6 +90,10 @@ class PenyewaanController extends Controller
             'jumlahKamarTersedia',
             'segeraJatuhTempo',
             'totalPendapatan',
+            'kamar',
+            'penghuni',
+            'kamarTerpakai',
+            'penghuniAktif',
         ));
     }
 
@@ -134,6 +156,67 @@ class PenyewaanController extends Controller
         Penyewaan::create($validated);
 
         return redirect()->route('penyewaan.index')->with('success', 'Penyewaan baru berhasil dicatat.');
+    }
+
+    public function update(Request $request, Penyewaan $penyewaan): RedirectResponse
+    {
+        if ($penyewaan->status !== 'aktif') {
+            return back()->withErrors([
+                'status' => 'Hanya penyewaan aktif yang dapat diperbarui.',
+            ], 'updateRental');
+        }
+
+        $validated = $request->validateWithBag('updateRental', [
+            'penghuni_id' => ['required', 'exists:penghuni,id'],
+            'kamar_id' => ['required', 'exists:kamar,id'],
+            'mulai' => ['required', 'date'],
+            'masa_sewa' => ['nullable', 'integer', 'min:1'],
+            'tarif' => ['nullable', 'numeric', 'min:0'],
+        ]);
+
+        $kamarBentrok = Penyewaan::query()
+            ->where('kamar_id', $validated['kamar_id'])
+            ->where('status', 'aktif')
+            ->where('id', '!=', $penyewaan->getKey())
+            ->exists();
+
+        if ($kamarBentrok) {
+            return back()
+                ->withInput()
+                ->withErrors([
+                    'kamar_id' => 'Kamar ini sedang ditempati oleh penyewaan aktif lainnya.',
+                ], 'updateRental');
+        }
+
+        $penghuniBentrok = Penyewaan::query()
+            ->where('penghuni_id', $validated['penghuni_id'])
+            ->where('status', 'aktif')
+            ->where('id', '!=', $penyewaan->getKey())
+            ->exists();
+
+        if ($penghuniBentrok) {
+            return back()
+                ->withInput()
+                ->withErrors([
+                    'penghuni_id' => 'Penghuni ini masih memiliki penyewaan aktif lainnya.',
+                ], 'updateRental');
+        }
+
+        if (! isset($validated['tarif']) || $validated['tarif'] === null) {
+            $kamar = Kamar::with('kelasKamar')->findOrFail($validated['kamar_id']);
+            $validated['tarif'] = $kamar->kelasKamar->harga_kamar ?? 0;
+        }
+
+        $penyewaan->update([
+            'penghuni_id' => $validated['penghuni_id'],
+            'kamar_id' => $validated['kamar_id'],
+            'mulai' => $validated['mulai'],
+            'masa_sewa' => $validated['masa_sewa'] ?? 1,
+            'tarif' => $validated['tarif'],
+            'selesai' => null,
+        ]);
+
+        return redirect()->route('penyewaan.index')->with('success', 'Data penyewaan berhasil diperbarui.');
     }
 
     public function selesaikan(Request $request, Penyewaan $penyewaan)

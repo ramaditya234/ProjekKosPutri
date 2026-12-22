@@ -17,7 +17,7 @@ Route::post('penghuni/{penghuni}/hubungkan-akun', [PenghuniController::class, 'h
 Route::delete('penghuni/{penghuni}/lepas-akun', [PenghuniController::class, 'lepasAkun'])->name('penghuni.lepas-akun');
 
 Route::middleware(['auth', RequireKosRole::class.':admin|pemilik'])->group(function (): void {
-    Route::resource('penyewaan', PenyewaanController::class)->only(['index', 'create', 'store', 'destroy']);
+    Route::resource('penyewaan', PenyewaanController::class)->only(['index', 'create', 'store', 'update', 'destroy']);
     Route::patch('penyewaan/{penyewaan}/selesaikan', [PenyewaanController::class, 'selesaikan'])->name('penyewaan.selesaikan');
 });
 
