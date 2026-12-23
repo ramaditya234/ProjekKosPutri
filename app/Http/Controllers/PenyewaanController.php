@@ -64,7 +64,7 @@ class PenyewaanController extends Controller
             ->whereBetween('tgl_transfer', [now()->startOfMonth()->toDateString(), now()->endOfMonth()->toDateString()])
             ->sum('nominal');
 
-        return view('penyewaan.index', compact(
+        return view('admin.penyewaan.index', compact(
             'penyewaan',
             'search',
             'status',
@@ -87,7 +87,7 @@ class PenyewaanController extends Controller
 
         $penghuni = Penghuni::orderBy('nama')->get();
 
-        return view('penyewaan.create', compact('kamar', 'penghuni', 'kamarTerpakai', 'penghuniAktif'));
+        return view('admin.penyewaan.create', compact('kamar', 'penghuni', 'kamarTerpakai', 'penghuniAktif'));
     }
 
     public function store(Request $request)

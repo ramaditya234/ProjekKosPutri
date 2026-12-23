@@ -45,7 +45,7 @@ class SandyAuthController extends Controller
     {
         $role = RequireKosRole::role($request->user());
 
-        return $role === 'pending' ? view('sandy.account', ['screen' => 'pending']) : to_route('kos.'.$role);
+        return $role === 'pending' ? view('auth.account', ['screen' => 'pending']) : to_route('kos.'.$role);
     }
 
     public function logout(Request $request): RedirectResponse

@@ -38,7 +38,7 @@ final class VerifikasiPembayaranController extends Controller
         }
         $rows = $data->orderByDesc('p.id')->paginate(12)->withQueryString();
 
-        return view('verifikasi.index', compact('jumlah', 'q', 'status', 'rows'));
+        return view('admin.verifikasi.index', compact('jumlah', 'q', 'status', 'rows'));
     }
 
     public function detail(Request $request, int $id): View
@@ -49,7 +49,7 @@ final class VerifikasiPembayaranController extends Controller
         $bukti = $this->layanan->bukti($item);
         $log = DB::table('riwayat_verif as r')->join('users as u', 'u.id', '=', 'r.users_id')->where('r.pembayaran_id', $id)->select('r.*', 'u.nama')->orderByDesc('r.id')->get();
 
-        return view('verifikasi.index', compact('item', 'versi', 'bukti', 'log'));
+        return view('admin.verifikasi.index', compact('item', 'versi', 'bukti', 'log'));
     }
 
     public function bukti(Request $request, int $id): StreamedResponse

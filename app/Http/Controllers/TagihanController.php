@@ -73,7 +73,7 @@ class TagihanController extends Controller
 
         $totalMenunggak = $tagihan->where('status_hitung', 'menunggak')->count();
 
-        return view('tagihan.index', compact('tagihan', 'totalMenunggak'));
+        return view('admin.tagihan.index', compact('tagihan', 'totalMenunggak'));
     }
 
     public function generate(Request $request)
