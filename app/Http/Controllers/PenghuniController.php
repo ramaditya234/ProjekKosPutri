@@ -19,7 +19,7 @@ class PenghuniController extends Controller
             ->orderBy('nama')
             ->get();
 
-        return view('penghuni.index', compact('penghuni', 'akunTersedia'));
+        return view('admin.penghuni.index', compact('penghuni', 'akunTersedia'));
     }
 
     public function create()
@@ -29,7 +29,7 @@ class PenghuniController extends Controller
             ->orderBy('nama')
             ->get();
 
-        return view('penghuni.create', compact('akunTersedia'));
+        return view('admin.penghuni.create', compact('akunTersedia'));
     }
 
     public function store(Request $request)
@@ -77,7 +77,7 @@ class PenghuniController extends Controller
             ->orderBy('nama')
             ->get();
 
-        return view('penghuni.edit', compact('penghuni', 'akunTersedia'));
+        return view('admin.penghuni.edit', compact('penghuni', 'akunTersedia'));
     }
 
     public function update(Request $request, Penghuni $penghuni)

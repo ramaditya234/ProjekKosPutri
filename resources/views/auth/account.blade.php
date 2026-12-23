@@ -91,12 +91,12 @@
                 </div>
 
                 @if($profile)
-                    @include('sandy.secret', ['key' => 'current_password', 'label' => 'Kata sandi saat ini', 'current' => true])
+                    @include('auth.secret', ['key' => 'current_password', 'label' => 'Kata sandi saat ini', 'current' => true])
                 @endif
 
                 @if($screen !== 'forgot')
                     <div class="flex flex-col gap-1.5">
-                        @include('sandy.secret', ['key' => 'password', 'label' => $profile || $screen === 'reset' ? 'Kata sandi baru' : 'Kata Sandi', 'current' => $screen === 'login'])
+                        @include('auth.secret', ['key' => 'password', 'label' => $profile || $screen === 'reset' ? 'Kata sandi baru' : 'Kata Sandi', 'current' => $screen === 'login'])
                         @if($screen === 'login')
                             <div class="flex justify-end pt-0.5">
                                 <a href="{{ route('password.request') }}" class="text-sm font-normal text-neutral-500 transition hover:text-black">
@@ -104,7 +104,7 @@
                                 </a>
                             </div>
                         @else
-                            @include('sandy.secret', ['key' => 'password_confirmation', 'label' => 'Konfirmasi Kata Sandi', 'current' => false])
+                            @include('auth.secret', ['key' => 'password_confirmation', 'label' => 'Konfirmasi Kata Sandi', 'current' => false])
                             @if($profile)
                                 <small class="text-xs text-neutral-500">Kosongkan kedua kolom terakhir jika kata sandi tetap sama.</small>
                             @endif
