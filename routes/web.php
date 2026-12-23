@@ -21,6 +21,16 @@ Route::middleware(['auth', RequireKosRole::class.':admin|pemilik'])->group(funct
     Route::patch('penyewaan/{penyewaan}/selesaikan', [PenyewaanController::class, 'selesaikan'])->name('penyewaan.selesaikan');
 });
 
+Route::middleware(['auth', 'role:admin'])->group(function () {
+    Route::view('/admin/kamar', 'admin.kamar.index')
+        ->name('admin.kamar.index');
+});
+
+Route::middleware(['auth', 'role:admin'])->group(function () {
+    Route::view('/admin/laporan', 'admin.laporan.index')
+        ->name('admin.laporan.index');
+});
+
 Route::get('tagihan', [TagihanController::class, 'index'])->name('tagihan.index');
 Route::post('tagihan/generate', [TagihanController::class, 'generate'])->name('tagihan.generate');
 Route::patch('tagihan/cek-tunggakan', [TagihanController::class, 'cekTunggakan'])->name('tagihan.cek-tunggakan');
