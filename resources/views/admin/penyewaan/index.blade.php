@@ -75,24 +75,67 @@
                             class="h-10 w-full rounded-full border border-black/20 bg-white px-4 text-sm outline-none transition placeholder:text-neutral-400 focus:border-stone-700 focus:ring-2 focus:ring-stone-200 sm:w-64"
                         >
 
-                        <label for="status" class="sr-only">Filter status penyewaan</label>
-                        <select
-                            id="status"
-                            name="status"
-                            class="h-10 rounded-full border border-black/20 bg-white px-4 text-sm text-stone-800 outline-none transition focus:border-stone-700 focus:ring-2 focus:ring-stone-200"
+                        <label id="status-label" class="sr-only">Filter status penyewaan</label>
+                        <div
+                            x-data="{ open: false, value: @js($status) }"
+                            @click.outside="open = false"
+                            @keydown.escape.window="if (open) { open = false; $refs.statusTrigger.focus() }"
+                            class="relative shrink-0"
                         >
-                            <option value="semua" @selected($status === 'semua')>Semua status</option>
-                            <option value="aktif" @selected($status === 'aktif')>Aktif</option>
-                            <option value="selesai" @selected($status === 'selesai')>Selesai</option>
-                            <option value="dibatalkan" @selected($status === 'dibatalkan')>Dibatalkan</option>
-                        </select>
+                            <input type="hidden" name="status" :value="value">
+                            <button
+                                x-ref="statusTrigger"
+                                type="button"
+                                aria-haspopup="listbox"
+                                aria-labelledby="status-label"
+                                aria-controls="status-options"
+                                :aria-expanded="open.toString()"
+                                @click="open = !open"
+                                @keydown.arrow-down.prevent="open = true; $nextTick(() => $refs.optionSemua.focus())"
+                                class="box-border inline-flex h-10 w-[156px] shrink-0 items-center justify-between gap-6 whitespace-nowrap rounded-full border border-neutral-400 bg-white py-2 pl-4 pr-3 text-left text-sm text-stone-800 outline-none transition focus:ring-2 focus:ring-neutral-200"
+                            >
+                                <span x-text="({ semua: 'Semua', aktif: 'Aktif', selesai: 'Selesai', dibatalkan: 'Dibatalkan' })[value]" class="min-w-0 flex-1 truncate"></span>
+                                <svg class="h-4 w-4 shrink-0 text-neutral-600 transition-transform" :class="open ? 'rotate-180' : ''" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                                    <path d="m5 7.5 5 5 5-5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+                                </svg>
+                            </button>
 
-                        <button type="submit" class="h-10 rounded-full border border-neutral-300 px-4 text-sm font-medium text-stone-800 transition hover:bg-neutral-100">
-                            Terapkan
-                        </button>
+                            <ul
+                                id="status-options"
+                                x-cloak
+                                x-show="open"
+                                x-transition
+                                role="listbox"
+                                aria-labelledby="status-label"
+                                @keydown.escape.stop.prevent="open = false; $refs.statusTrigger.focus()"
+                                class="absolute left-0 top-full z-50 mt-2 w-full overflow-hidden rounded-xl border border-neutral-300 bg-white p-1 shadow-md"
+                            >
+                                <li role="presentation">
+                                    <button x-ref="optionSemua" type="button" role="option" :aria-selected="value === 'semua'" @click="value = 'semua'; open = false; $nextTick(() => $el.closest('form').requestSubmit())" :class="value === 'semua' ? 'bg-neutral-200 font-semibold' : ''" class="w-full cursor-pointer rounded-lg px-3 py-2 text-left text-sm text-black outline-none transition hover:bg-black hover:text-white focus:bg-black focus:text-white">
+                                        Semua
+                                    </button>
+                                </li>
+                                <li role="presentation">
+                                    <button type="button" role="option" :aria-selected="value === 'aktif'" @click="value = 'aktif'; open = false; $nextTick(() => $el.closest('form').requestSubmit())" :class="value === 'aktif' ? 'bg-neutral-200 font-semibold' : ''" class="w-full cursor-pointer rounded-lg px-3 py-2 text-left text-sm text-black outline-none transition hover:bg-black hover:text-white focus:bg-black focus:text-white">
+                                        Aktif
+                                    </button>
+                                </li>
+                                <li role="presentation">
+                                    <button type="button" role="option" :aria-selected="value === 'selesai'" @click="value = 'selesai'; open = false; $nextTick(() => $el.closest('form').requestSubmit())" :class="value === 'selesai' ? 'bg-neutral-200 font-semibold' : ''" class="w-full cursor-pointer rounded-lg px-3 py-2 text-left text-sm text-black outline-none transition hover:bg-black hover:text-white focus:bg-black focus:text-white">
+                                        Selesai
+                                    </button>
+                                </li>
+                                <li role="presentation">
+                                    <button type="button" role="option" :aria-selected="value === 'dibatalkan'" @click="value = 'dibatalkan'; open = false; $nextTick(() => $el.closest('form').requestSubmit())" :class="value === 'dibatalkan' ? 'bg-neutral-200 font-semibold' : ''" class="w-full cursor-pointer rounded-lg px-3 py-2 text-left text-sm text-black outline-none transition hover:bg-black hover:text-white focus:bg-black focus:text-white">
+                                        Dibatalkan
+                                    </button>
+                                </li>
+                            </ul>
+                        </div>
+                        <button type="submit" class="sr-only">Cari penyewaan</button>
                     </form>
 
-                    <a href="{{ route('penyewaan.create') }}" class="btn-aisya-dark inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-full border border-black/20 px-5 text-sm font-medium text-white transition hover:opacity-90">
+                    <a href="{{ route('penyewaan.create') }}" class="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-full bg-black px-5 text-sm font-medium text-white shadow-sm transition hover:bg-neutral-800">
                         <svg class="h-4 w-4" viewBox="0 0 20 20" fill="none" aria-hidden="true">
                             <path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
                         </svg>
@@ -111,8 +154,8 @@
                             <th scope="col" class="w-24 px-3 py-4 text-center">DURASI</th>
                             <th scope="col" class="w-36 px-3 py-4">NOMINAL</th>
                             <th scope="col" class="min-w-48 px-3 py-4">PERIODE SEWA</th>
-                            <th scope="col" class="w-36 px-3 py-4">STATUS</th>
-                            <th scope="col" class="w-32 px-3 py-4 text-center">TINDAKAN</th>
+                            <th scope="col" class="w-36 px-3 py-4 text-center font-semibold text-neutral-700">STATUS</th>
+                            <th scope="col" class="w-32 px-3 py-4 text-center font-semibold text-neutral-700">TINDAKAN</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-neutral-200 text-stone-950">
@@ -126,14 +169,13 @@
                                     && $tanggalAkhirKontrak->greaterThanOrEqualTo(today())
                                     && $tanggalAkhirKontrak->lessThanOrEqualTo(today()->addDays(7));
                                 $labelStatus = match ($sewa->status) {
-                                    'aktif' => $akanHabis ? 'AKAN HABIS' : 'AKTIF',
-                                    'selesai' => 'SELESAI',
+                                    'aktif' => 'AKTIF',
+                                    'selesai' => 'KELUAR',
                                     default => 'DIBATALKAN',
                                 };
                                 $kelasStatus = match ($sewa->status) {
-                                    'aktif' => $akanHabis ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800',
-                                    'selesai' => 'bg-neutral-100 text-neutral-600',
-                                    default => 'bg-rose-100 text-rose-700',
+                                    'aktif' => $akanHabis ? 'bg-[#FFF7CC] text-[#633D2F]' : 'bg-[#6EFFA8] text-[#064E3B]',
+                                    default => 'bg-[#C4C4C4] text-[#333333]',
                                 };
                             @endphp
                             <tr class="transition hover:bg-neutral-50">
@@ -153,39 +195,52 @@
                                 <td class="px-3 py-4 whitespace-nowrap text-neutral-700">
                                     {{ $tanggalMulai->locale('id')->translatedFormat('d M') }} - {{ $tanggalAkhir->locale('id')->translatedFormat('d M Y') }}
                                 </td>
-                                <td class="px-3 py-4">
-                                    <span class="inline-flex rounded-full px-2.5 py-1 text-[11px] font-bold {{ $kelasStatus }}">
+                                <td class="px-3 py-4 text-center">
+                                    <span class="inline-flex rounded-full px-3 py-1.5 text-xs font-bold {{ $kelasStatus }}" @if($akanHabis) title="Masa sewa berakhir dalam 7 hari" @endif>
                                         {{ $labelStatus }}
                                     </span>
                                 </td>
                                 <td class="px-3 py-4">
                                     <div class="flex items-center justify-center gap-2">
                                         @if($sewa->status === 'aktif')
+                                            {{-- TODO: Aktifkan tombol detail dan edit setelah route/handler tersedia. --}}
+                                            <button type="button" aria-label="Lihat detail penyewaan" title="TODO: Route detail penyewaan belum tersedia" disabled class="flex h-9 w-9 cursor-not-allowed items-center justify-center rounded-lg bg-[#B0B0B0] text-white shadow-sm">
+                                                <svg class="h-4 w-4" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                                                    <path d="M2.5 10s2.7-5 7.5-5 7.5 5 7.5 5-2.7 5-7.5 5-7.5-5-7.5-5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+                                                    <circle cx="10" cy="10" r="2" stroke="currentColor" stroke-width="1.6" />
+                                                </svg>
+                                            </button>
+                                            <button type="button" aria-label="Edit penyewaan" title="TODO: Route edit penyewaan belum tersedia" disabled class="flex h-9 w-9 cursor-not-allowed items-center justify-center rounded-lg bg-black text-white shadow-sm">
+                                                <svg class="h-4 w-4" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                                                    <path d="M5 2.8h6l4 4v5.1M11 2.8v4h4M5 2.8v14.4h4.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                                                    <path d="m10.4 15.9 4.7-4.7a1.4 1.4 0 0 1 2 2l-4.7 4.7-2.7.7.7-2.7Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                                                </svg>
+                                            </button>
                                             <form action="{{ route('penyewaan.selesaikan', $sewa) }}" method="POST" onsubmit="return confirm('Selesaikan penyewaan kamar {{ $sewa->kamar->kode ?? '' }} oleh {{ $sewa->penghuni->nama ?? '' }}?')">
                                                 @csrf
                                                 @method('PATCH')
-                                                <button type="submit" aria-label="Selesaikan penyewaan" title="Selesaikan penyewaan" class="flex h-8 w-8 items-center justify-center rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-700 transition hover:bg-emerald-100">
+                                                <button type="submit" aria-label="Checkout penyewaan" title="Checkout penyewaan" class="flex h-9 w-9 items-center justify-center rounded-lg bg-[#CC0000] text-white shadow-sm transition hover:bg-red-800">
                                                     <svg class="h-4 w-4" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-                                                        <path d="m5 10 3.2 3.2L15.5 6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
-                                                    </svg>
-                                                </button>
-                                            </form>
-                                        @endif
-
-                                        @if($sewa->tagihan_count === 0)
-                                            <form action="{{ route('penyewaan.destroy', $sewa) }}" method="POST" onsubmit="return confirm('Hapus catatan penyewaan ini?')">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button type="submit" aria-label="Hapus penyewaan" title="Hapus penyewaan" class="flex h-8 w-8 items-center justify-center rounded-lg border border-rose-200 bg-rose-50 text-rose-700 transition hover:bg-rose-100">
-                                                    <svg class="h-4 w-4" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-                                                        <path d="M4.5 6h11m-9.5 0 .6 10h7.8L15 6M8 6V4h4v2m-3 3v4m2-4v4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+                                                        <path d="M8 4H4.5A1.5 1.5 0 0 0 3 5.5v9A1.5 1.5 0 0 0 4.5 16H8M10 6l4 4-4 4m4-4H7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
                                                     </svg>
                                                 </button>
                                             </form>
                                         @else
-                                            <button type="button" aria-label="Penyewaan memiliki tagihan" title="Tidak dapat dihapus karena memiliki riwayat tagihan" disabled class="flex h-8 w-8 cursor-not-allowed items-center justify-center rounded-lg border border-neutral-200 bg-neutral-100 text-neutral-400">
+                                            <button type="button" aria-label="Lihat detail penyewaan" title="Aksi tidak tersedia untuk penyewaan yang sudah keluar" disabled class="flex h-9 w-9 cursor-not-allowed items-center justify-center rounded-lg bg-neutral-300 text-white/70 shadow-sm">
                                                 <svg class="h-4 w-4" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-                                                    <path d="M4.5 6h11m-9.5 0 .6 10h7.8L15 6M8 6V4h4v2m-3 3v4m2-4v4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+                                                    <path d="M2.5 10s2.7-5 7.5-5 7.5 5 7.5 5-2.7 5-7.5 5-7.5-5-7.5-5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+                                                    <circle cx="10" cy="10" r="2" stroke="currentColor" stroke-width="1.6" />
+                                                </svg>
+                                            </button>
+                                            <button type="button" aria-label="Edit penyewaan" title="Aksi tidak tersedia untuk penyewaan yang sudah keluar" disabled class="flex h-9 w-9 cursor-not-allowed items-center justify-center rounded-lg bg-neutral-300 text-white/70 shadow-sm">
+                                                <svg class="h-4 w-4" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                                                    <path d="M5 2.8h6l4 4v5.1M11 2.8v4h4M5 2.8v14.4h4.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                                                    <path d="m10.4 15.9 4.7-4.7a1.4 1.4 0 0 1 2 2l-4.7 4.7-2.7.7.7-2.7Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                                                </svg>
+                                            </button>
+                                            <button type="button" aria-label="Checkout penyewaan" title="Aksi tidak tersedia untuk penyewaan yang sudah keluar" disabled class="flex h-9 w-9 cursor-not-allowed items-center justify-center rounded-lg bg-neutral-300 text-white/70 shadow-sm">
+                                                <svg class="h-4 w-4" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                                                    <path d="M8 4H4.5A1.5 1.5 0 0 0 3 5.5v9A1.5 1.5 0 0 0 4.5 16H8M10 6l4 4-4 4m4-4H7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
                                                 </svg>
                                             </button>
                                         @endif
@@ -208,7 +263,25 @@
                 <p class="text-xs text-neutral-500">
                     Menampilkan {{ $penyewaan->count() }} dari {{ $penyewaan->total() }} penyewaan
                 </p>
-                <div>{{ $penyewaan->onEachSide(1)->links() }}</div>
+                @if($penyewaan->hasPages())
+                    <nav aria-label="Pagination" class="flex items-center justify-end gap-1">
+                        @foreach($penyewaan->onEachSide(1)->linkCollection() as $tautan)
+                            @if($tautan['label'] === '...')
+                                <span aria-hidden="true" class="px-1 text-sm text-neutral-400">...</span>
+                            @elseif(isset($tautan['page']))
+                                @if($tautan['active'])
+                                    <span aria-current="page" class="inline-flex h-8 min-w-8 items-center justify-center rounded-md bg-black px-2 text-sm font-medium text-white shadow-sm">
+                                        {{ $tautan['label'] }}
+                                    </span>
+                                @else
+                                    <a href="{{ $tautan['url'] }}" class="inline-flex h-8 min-w-8 items-center justify-center rounded-md border border-neutral-200 bg-white px-2 text-sm text-neutral-600 transition hover:bg-neutral-50">
+                                        {{ $tautan['label'] }}
+                                    </a>
+                                @endif
+                            @endif
+                        @endforeach
+                    </nav>
+                @endif
             </div>
         </section>
     </div>
