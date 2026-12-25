@@ -30,5 +30,8 @@ Route::middleware('auth')->group(function (): void {
         Route::view('/penyewa/tagihan', 'penghuni.tagihan.index')
             ->middleware(RequireKosRole::class.':penyewa')
             ->name('penyewa.tagihan.index');
+        Route::view('/penyewa/kamar', 'penghuni.kamar.index')
+            ->middleware(RequireKosRole::class.':penyewa')
+            ->name('penyewa.kamar.index');
     });
 });
