@@ -18,6 +18,9 @@
         'terisi'              => ['label' => 'TERISI', 'class' => 'bg-neutral-200 text-neutral-800'],
         'nonaktif'            => ['label' => 'NONAKTIF', 'class' => 'bg-neutral-200 text-neutral-500'],
         'selesai'             => ['label' => 'SELESAI', 'class' => 'bg-neutral-200 text-neutral-700'],
+        'belum dibayar'       => ['label' => 'BELUM DIBAYAR', 'class' => 'bg-rose-200 text-red-700'],
+        'belum_bayar'         => ['label' => 'BELUM BAYAR', 'class' => 'bg-rose-200 text-red-700'],
+        'menunggu_verifikasi' => ['label' => 'MENUNGGU', 'class' => 'bg-amber-100 text-yellow-800'],
     ];
 
     $badge = $styles[$key] ?? [

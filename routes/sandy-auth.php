@@ -25,7 +25,7 @@ Route::middleware('auth')->group(function (): void {
             ->middleware(RequireKosRole::class.':admin')->name('kos.admin');
         Route::view('/akses/pemilik', 'admin.dashboard')
             ->middleware(RequireKosRole::class.':pemilik')->name('kos.pemilik');
-        Route::view('/akses/penyewa', 'auth.account', ['screen' => 'access', 'role' => 'penyewa'])
+        Route::view('/akses/penyewa', 'penghuni.dashboard', ['screen' => 'access', 'role' => 'penyewa'])
             ->middleware(RequireKosRole::class.':penyewa')->name('kos.penyewa');
     });
 });
