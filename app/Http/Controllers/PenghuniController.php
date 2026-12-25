@@ -3,15 +3,71 @@
 namespace App\Http\Controllers;
 
 use App\Models\Penghuni;
+use App\Models\Penyewaan;
 use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\View\View;
 
 class PenghuniController extends Controller
 {
-    public function index()
+    public function index(Request $request): View
     {
-        $penghuni = Penghuni::with('user')->orderBy('nama')->get();
+        $filters = $request->validate([
+            'q' => ['nullable', 'string', 'max:100'],
+            'status' => ['nullable', 'in:semua,aktif,keluar'],
+            'page' => ['nullable', 'integer', 'min:1'],
+        ]);
+        $search = trim($filters['q'] ?? '');
+        $status = $filters['status'] ?? 'semua';
+
+        $penghuni = Penghuni::query()
+            ->with([
+                'user',
+                'penyewaanAktif.kamar.kelasKamar',
+                'penyewaanTerbaru.kamar.kelasKamar',
+            ])
+            ->when($status === 'aktif', fn ($query) => $query->whereHas('penyewaanAktif'))
+            ->when($status === 'keluar', function ($query): void {
+                $query->whereDoesntHave('penyewaanAktif')
+                    ->whereHas('penyewaan', fn ($rentalQuery) => $rentalQuery->where('status', 'selesai'));
+            })
+            ->when($search !== '', function ($query) use ($search): void {
+                $query->where(function ($query) use ($search): void {
+                    $query->where('nama', 'like', "%{$search}%")
+                        ->orWhere('nik', 'like', "%{$search}%")
+                        ->orWhere('kontak', 'like', "%{$search}%")
+                        ->orWhereHas('penyewaanAktif.kamar', fn ($roomQuery) => $roomQuery->where('kode', 'like', "%{$search}%"));
+                });
+            })
+            ->orderBy('nama')
+            ->paginate(10)
+            ->withQueryString();
+
+        $jumlahAktif = Penghuni::query()
+            ->whereHas('penyewaanAktif')
+            ->count();
+
+        $jumlahRiwayat = Penghuni::query()
+            ->whereDoesntHave('penyewaanAktif')
+            ->whereHas('penyewaan', fn ($query) => $query->where('status', 'selesai'))
+            ->count();
+
+        $hariIni = today();
+        $batasJatuhTempo = $hariIni->copy()->addDays(7);
+        $segeraJatuhTempo = Penyewaan::query()
+            ->where('status', 'aktif')
+            ->get(['penghuni_id', 'mulai', 'masa_sewa'])
+            ->filter(function (Penyewaan $sewa) use ($hariIni, $batasJatuhTempo): bool {
+                $tanggalAkhir = Carbon::parse($sewa->mulai)->addMonthsNoOverflow((int) $sewa->masa_sewa);
+
+                return $tanggalAkhir->greaterThanOrEqualTo($hariIni)
+                    && $tanggalAkhir->lessThanOrEqualTo($batasJatuhTempo);
+            })
+            ->pluck('penghuni_id')
+            ->unique()
+            ->count();
 
         // Daftar akun role penghuni yang belum terhubung ke data penghuni mana pun
         $akunTersedia = User::where('role', 'penghuni')
@@ -19,7 +75,15 @@ class PenghuniController extends Controller
             ->orderBy('nama')
             ->get();
 
-        return view('admin.penghuni.index', compact('penghuni', 'akunTersedia'));
+        return view('admin.penghuni.index', compact(
+            'penghuni',
+            'akunTersedia',
+            'search',
+            'status',
+            'jumlahAktif',
+            'segeraJatuhTempo',
+            'jumlahRiwayat',
+        ));
     }
 
     public function create()
@@ -84,7 +148,7 @@ class PenghuniController extends Controller
     {
         $validated = $request->validate([
             'nama' => 'required|string|max:100',
-            'nik' => 'required|string|max:20|unique:penghuni,nik,' . $penghuni->id,
+            'nik' => 'required|string|max:20|unique:penghuni,nik,'.$penghuni->id,
             'kontak' => 'required|string|max:20',
             'alamat' => 'nullable|string',
             'pekerjaan' => 'nullable|string|max:100',

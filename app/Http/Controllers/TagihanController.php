@@ -8,20 +8,18 @@ use App\Services\Tagihan\FondasiTagihan;
 use Carbon\Carbon;
 use DomainException;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
 class TagihanController extends Controller
 {
     public function __construct(
-        private readonly FondasiTagihan $fondasiTagihan
-    ) {
-    }
-
+        private readonly FondasiTagihan $fondasiTagihan,
+    ) {}
 
     private function statusEfektif(Tagihan $item, string $hariIni): string
     {
-
         $totalBayar = $item->pembayaran
             ? (int) round((float) $item->pembayaran->where('status', 'diterima')->sum('nominal'))
             : 0;
@@ -36,32 +34,37 @@ class TagihanController extends Controller
             ? 'lunas'
             : ($menungguVerif ? 'menunggu_verifikasi' : ($item->status_tagihan ?: 'belum_bayar'));
 
-
         return $this->fondasiTagihan->statusPada(
             $statusDasar,
             Carbon::parse($item->jatuh_tempo)->toDateString(),
-            $hariIni
+            $hariIni,
         );
     }
 
-    public function index()
+    public function index(Request $request)
     {
-
+        $filters = $request->validate([
+            'q' => ['nullable', 'string', 'max:100'],
+            'status' => ['nullable', 'in:semua,belum_bayar,menunggak,menunggu_verifikasi,lunas'],
+            'page' => ['nullable', 'integer', 'min:1'],
+        ]);
+        $search = trim($filters['q'] ?? '');
+        $status = $filters['status'] ?? 'semua';
         $hariIni = now('Asia/Jakarta')->toDateString();
 
-        $tagihan = Tagihan::with(['penyewaan.kamar.kelasKamar', 'penyewaan.penghuni', 'pembayaran'])
+        $semuaTagihan = Tagihan::query()
+            ->with(['penyewaan.kamar.kelasKamar', 'penyewaan.penghuni', 'pembayaran'])
             ->orderByDesc('jatuh_tempo')
             ->orderByDesc('id')
             ->get()
-            ->map(function (Tagihan $item) use ($hariIni) {
+            ->map(function ($item) use ($hariIni): Tagihan {
+                /** @var Tagihan $item */
                 $statusFondasi = $this->statusEfektif($item, $hariIni);
-
                 $item->status_hitung = $statusFondasi === 'terlambat' ? 'menunggak' : $statusFondasi;
 
                 return $item;
             })
-            ->sortBy(function (Tagihan $item) {
-
+            ->sortBy(function (Tagihan $item): int {
                 return match ($item->status_hitung) {
                     'menunggak' => 1,
                     'belum_bayar' => 2,
@@ -71,9 +74,55 @@ class TagihanController extends Controller
             })
             ->values();
 
-        $totalMenunggak = $tagihan->where('status_hitung', 'menunggak')->count();
+        $periodeAktif = now('Asia/Jakarta')->format('Y-m');
+        $tagihanPeriodeAktif = $semuaTagihan->filter(
+            fn (Tagihan $item): bool => $item->periode_mulai->format('Y-m') === $periodeAktif,
+        );
+        $totalTagihan = $tagihanPeriodeAktif->count();
+        $totalBelumDibayar = $tagihanPeriodeAktif->where('status_hitung', 'belum_bayar')->count();
+        $totalMenunggak = $tagihanPeriodeAktif->where('status_hitung', 'menunggak')->count();
+        $totalLunas = $tagihanPeriodeAktif->where('status_hitung', 'lunas')->count();
 
-        return view('admin.tagihan.index', compact('tagihan', 'totalMenunggak'));
+        $tagihanTersaring = $semuaTagihan
+            ->filter(function (Tagihan $item) use ($search, $status): bool {
+                if ($status !== 'semua' && $item->status_hitung !== $status) {
+                    return false;
+                }
+
+                if ($search === '') {
+                    return true;
+                }
+
+                $namaPenghuni = $item->penyewaan?->penghuni?->nama ?? '';
+                $kodeKamar = $item->penyewaan?->kamar?->kode ?? '';
+
+                return stripos($namaPenghuni, $search) !== false
+                    || stripos($kodeKamar, $search) !== false;
+            })
+            ->values();
+
+        $perPage = 10;
+        $currentPage = LengthAwarePaginator::resolveCurrentPage();
+        $tagihan = new LengthAwarePaginator(
+            $tagihanTersaring->forPage($currentPage, $perPage)->values(),
+            $tagihanTersaring->count(),
+            $perPage,
+            $currentPage,
+            [
+                'path' => $request->url(),
+                'query' => $request->query(),
+            ],
+        );
+
+        return view('admin.tagihan.index', compact(
+            'tagihan',
+            'totalTagihan',
+            'totalBelumDibayar',
+            'totalMenunggak',
+            'totalLunas',
+            'search',
+            'status',
+        ));
     }
 
     public function generate(Request $request)
@@ -93,8 +142,7 @@ class TagihanController extends Controller
         $dibuat = 0;
         $terlewat = 0;
 
-
-        DB::transaction(function () use ($awalBulan, $akhirBulan, $jatuhTempo, &$dibuat, &$terlewat) {
+        DB::transaction(function () use ($awalBulan, $akhirBulan, $jatuhTempo, &$dibuat, &$terlewat): void {
             $sewaAktif = Penyewaan::where('status', 'aktif')
                 ->lockForUpdate()
                 ->get();
@@ -102,7 +150,7 @@ class TagihanController extends Controller
             foreach ($sewaAktif as $sewa) {
                 $terbit = Tagihan::where('penyewaan_id', $sewa->id)
                     ->get(['penyewaan_id', 'periode_mulai', 'periode_akhir'])
-                    ->map(fn($row) => [
+                    ->map(fn ($row): array => [
                         'penyewaan_id' => (int) $row->penyewaan_id,
                         'periode_mulai' => Carbon::parse($row->periode_mulai)->toDateString(),
                         'periode_akhir' => Carbon::parse($row->periode_akhir)->toDateString(),
@@ -123,7 +171,7 @@ class TagihanController extends Controller
                         awal: $awalBulan->toDateString(),
                         akhir: $akhirBulan->toDateString(),
                         jatuhTempo: $jatuhTempo,
-                        terbit: $terbit
+                        terbit: $terbit,
                     );
 
                     Tagihan::create([
@@ -135,7 +183,7 @@ class TagihanController extends Controller
                         'status_tagihan' => $draft['status_tagihan'],
                     ]);
                     $dibuat++;
-                } catch (DomainException | InvalidArgumentException) {
+                } catch (DomainException|InvalidArgumentException) {
                     $terlewat++;
                 }
             }
@@ -156,7 +204,7 @@ class TagihanController extends Controller
 
         Tagihan::with('pembayaran')
             ->get()
-            ->each(function (Tagihan $item) use ($hariIni, &$jumlahMenunggak) {
+            ->each(function (Tagihan $item) use ($hariIni, &$jumlahMenunggak): void {
                 $statusFondasi = $this->statusEfektif($item, $hariIni);
 
                 if ($statusFondasi === 'terlambat') {
@@ -178,16 +226,16 @@ class TagihanController extends Controller
         $penghuni = $tagihan->penyewaan->penghuni ?? null;
         $kamar = $tagihan->penyewaan->kamar ?? null;
 
-        if (!$penghuni || !$penghuni->kontak) {
+        if (! $penghuni || ! $penghuni->kontak) {
             return back()->withErrors(['wa' => 'Nomor kontak WhatsApp penghuni tidak ditemukan.']);
         }
 
         $nomor = preg_replace('/[^0-9]/', '', $penghuni->kontak);
-        if (!$nomor) {
+        if (! $nomor) {
             return back()->withErrors(['wa' => 'Nomor kontak WhatsApp penghuni tidak valid.']);
         }
         if (str_starts_with($nomor, '0')) {
-            $nomor = '62' . substr($nomor, 1);
+            $nomor = '62'.substr($nomor, 1);
         }
 
         $statusEfektif = $this->statusEfektif($tagihan, now('Asia/Jakarta')->toDateString());
@@ -204,18 +252,19 @@ class TagihanController extends Controller
         };
 
         $pesan = "Halo *{$penghuni->nama}*,\n"
-            . "Pengingat tagihan Kos Putri:\n"
-            . "• Kamar: {$kamarKode}\n"
-            . "• Periode: {$periodeLabel}\n"
-            . "• Nominal: Rp {$nominal}\n"
-            . "• Jatuh Tempo: {$jatuhTempo}\n"
-            . "• Status: *{$statusLabel}*\n\n"
-            . $penutup = match ($statusEfektif) {
+            ."Pengingat tagihan Kos Putri:\n"
+            ."• Kamar: {$kamarKode}\n"
+            ."• Periode: {$periodeLabel}\n"
+            ."• Nominal: Rp {$nominal}\n"
+            ."• Jatuh Tempo: {$jatuhTempo}\n"
+            ."• Status: *{$statusLabel}*\n\n"
+            .match ($statusEfektif) {
                 'lunas' => 'Tagihan ini sudah tercatat lunas. Terima kasih.',
                 'menunggu_verifikasi' => 'Pembayaran Anda sedang menunggu verifikasi Admin. Terima kasih.',
                 default => 'Mohon segera melakukan pembayaran. Terima kasih.',
             };
-        return redirect()->away('https://wa.me/' . $nomor . '?text=' . urlencode($pesan));
+
+        return redirect()->away('https://wa.me/'.$nomor.'?text='.urlencode($pesan));
     }
 
     public function destroy(Tagihan $tagihan)
