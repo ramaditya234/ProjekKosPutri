@@ -75,7 +75,7 @@ SQL);
 
     public function test_hanya_admin_aktif(): void
     {
-        $this->get('/admin/verifikasi')->assertForbidden();
+        $this->get('/admin/verifikasi')->assertRedirect(route('login'));
         $this->actingAs(User::findOrFail(2))->get($this->url)->assertForbidden();
         $this->get($this->url.'/bukti')->assertForbidden();
         $this->post($this->url, $this->data())->assertForbidden();
