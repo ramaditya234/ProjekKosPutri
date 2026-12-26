@@ -6,8 +6,11 @@ use App\Models\Kamar;
 use App\Models\Pembayaran;
 use App\Models\Penghuni;
 use App\Models\Penyewaan;
+use App\Models\Tagihan;
 use Carbon\Carbon;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class PenyewaanController extends Controller
@@ -19,6 +22,7 @@ class PenyewaanController extends Controller
             'status' => ['nullable', 'in:semua,aktif,selesai,dibatalkan'],
             'page' => ['nullable', 'integer', 'min:1'],
         ]);
+
         $search = trim($filters['q'] ?? '');
         $status = $filters['status'] ?? 'semua';
 
@@ -37,31 +41,22 @@ class PenyewaanController extends Controller
             ->paginate(10)
             ->withQueryString();
 
-        $jumlahKamarTerisi = Kamar::query()
-            ->where('aktif', true)
-            ->whereHas('penyewaan', fn ($query) => $query->where('status', 'aktif'))
-            ->count();
-        $jumlahKamarTersedia = Kamar::query()
-            ->where('aktif', true)
-            ->whereDoesntHave('penyewaan', fn ($query) => $query->where('status', 'aktif'))
-            ->count();
+        $jumlahKamarTerisi = Kamar::terisi()->count();
+        $jumlahKamarTersedia = Kamar::tersedia()->count();
 
-        $hariIni = today();
-        $batasJatuhTempo = $hariIni->copy()->addDays(7);
-        $segeraJatuhTempo = Penyewaan::query()
-            ->where('status', 'aktif')
-            ->get(['mulai', 'masa_sewa'])
-            ->filter(function (Penyewaan $sewa) use ($hariIni, $batasJatuhTempo): bool {
-                $tanggalAkhir = Carbon::parse($sewa->mulai)->addMonthsNoOverflow((int) $sewa->masa_sewa);
+        $hariIni = Carbon::today('Asia/Jakarta');
 
-                return $tanggalAkhir->greaterThanOrEqualTo($hariIni)
-                    && $tanggalAkhir->lessThanOrEqualTo($batasJatuhTempo);
-            })
+        $segeraJatuhTempo = Penyewaan::aktif()
+            ->get(['mulai', 'masa_sewa', 'status'])
+            ->filter(fn (Penyewaan $sewa): bool => $sewa->segeraJatuhTempo($hariIni))
             ->count();
 
         $totalPendapatan = Pembayaran::query()
             ->where('status', 'diterima')
-            ->whereBetween('tgl_transfer', [now()->startOfMonth()->toDateString(), now()->endOfMonth()->toDateString()])
+            ->whereBetween('tgl_transfer', [
+                $hariIni->copy()->startOfMonth()->toDateString(),
+                $hariIni->copy()->endOfMonth()->toDateString(),
+            ])
             ->sum('nominal');
 
         return view('admin.penyewaan.index', compact(
@@ -75,10 +70,10 @@ class PenyewaanController extends Controller
         ));
     }
 
-    public function create()
+    public function create(): View
     {
-        $kamarTerpakai = Penyewaan::where('status', 'aktif')->pluck('kamar_id')->toArray();
-        $penghuniAktif = Penyewaan::where('status', 'aktif')->pluck('penghuni_id')->toArray();
+        $kamarTerpakai = Penyewaan::aktif()->pluck('kamar_id')->toArray();
+        $penghuniAktif = Penyewaan::aktif()->pluck('penghuni_id')->toArray();
 
         $kamar = Kamar::with('kelasKamar')
             ->where('aktif', true)
@@ -90,73 +85,182 @@ class PenyewaanController extends Controller
         return view('admin.penyewaan.create', compact('kamar', 'penghuni', 'kamarTerpakai', 'penghuniAktif'));
     }
 
-    public function store(Request $request)
+    public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'kamar_id' => 'required|exists:kamar,id',
-            'penghuni_id' => 'required|exists:penghuni,id',
-            'mulai' => 'required|date',
-            'masa_sewa' => 'nullable|integer|min:1',
-            'tarif' => 'nullable|numeric|min:0',
+            'kamar_id' => ['required', 'exists:kamar,id'],
+            'penghuni_id' => ['required', 'exists:penghuni,id'],
+            'mulai' => ['required', 'date'],
+            'masa_sewa' => ['nullable', 'integer', 'min:1'],
+            'tarif' => ['nullable', 'numeric', 'min:0'],
         ]);
 
-        // Validasi Anti-Bentrok 1: Kamar sedang ditempati (masih ada sewa aktif)
-        $kamarBentrok = Penyewaan::where('kamar_id', $validated['kamar_id'])
-            ->where('status', 'aktif')
-            ->exists();
+        $mulai = Carbon::parse($validated['mulai'], 'Asia/Jakarta')->toDateString();
 
-        if ($kamarBentrok) {
-            return back()
-                ->withInput()
-                ->withErrors(['kamar_id' => 'Kamar ini sedang ditempati oleh penyewaan yang masih aktif. Selesaikan sewa sebelumnya terlebih dahulu.']);
+        $errorRedirect = DB::transaction(function () use ($validated, $mulai): ?RedirectResponse {
+            // Kunci kamar lalu penghuni dengan urutan tetap untuk mencegah bentrok/deadlock
+            $kamar = Kamar::with('kelasKamar')
+                ->lockForUpdate()
+                ->findOrFail($validated['kamar_id']);
+
+            if (! $kamar->aktif) {
+                return back()
+                    ->withInput()
+                    ->withErrors(['kamar_id' => 'Kamar ini berstatus nonaktif dan tidak dapat disewakan.']);
+            }
+
+            $penghuni = Penghuni::query()
+                ->lockForUpdate()
+                ->findOrFail($validated['penghuni_id']);
+
+            $kamarBentrok = Penyewaan::aktif()
+                ->where('kamar_id', $kamar->id)
+                ->exists();
+
+            if ($kamarBentrok) {
+                return back()
+                    ->withInput()
+                    ->withErrors(['kamar_id' => 'Kamar ini sedang ditempati oleh penyewaan yang masih aktif. Selesaikan sewa sebelumnya terlebih dahulu.']);
+            }
+
+            $penghuniBentrok = Penyewaan::aktif()
+                ->where('penghuni_id', $penghuni->id)
+                ->exists();
+
+            if ($penghuniBentrok) {
+                return back()
+                    ->withInput()
+                    ->withErrors(['penghuni_id' => 'Penghuni ini masih memiliki penyewaan aktif. Satu penghuni tidak bisa menyewa dua kamar aktif sekaligus.']);
+            }
+
+            $riwayatBentrok = Penyewaan::query()
+                ->where('kamar_id', $kamar->id)
+                ->where('status', 'selesai')
+                ->whereNotNull('selesai')
+                ->whereDate('selesai', '>', $mulai)
+                ->orderByDesc('selesai')
+                ->first();
+
+            if ($riwayatBentrok !== null) {
+                $tglSelesai = Carbon::parse($riwayatBentrok->selesai)->locale('id')->translatedFormat('d M Y');
+
+                return back()
+                    ->withInput()
+                    ->withErrors(['mulai' => "Tanggal mulai bentrok dengan riwayat sewa selesai hingga {$tglSelesai}. Pilih tanggal mulai pada atau setelah {$tglSelesai}."]);
+            }
+
+            $tarif = isset($validated['tarif']) && $validated['tarif'] !== null
+                ? $validated['tarif']
+                : ($kamar->kelasKamar->harga_kamar ?? 0);
+
+            Penyewaan::create([
+                'kamar_id' => $kamar->id,
+                'penghuni_id' => $penghuni->id,
+                'mulai' => $mulai,
+                'selesai' => null,
+                'masa_sewa' => (int) ($validated['masa_sewa'] ?? 1),
+                'tarif' => $tarif,
+                'status' => 'aktif',
+            ]);
+
+            return null;
+        });
+
+        if ($errorRedirect !== null) {
+            return $errorRedirect;
         }
 
-        // Validasi Anti-Bentrok 2: Penghuni masih punya sewa aktif di kamar lain
-        $penghuniBentrok = Penyewaan::where('penghuni_id', $validated['penghuni_id'])
-            ->where('status', 'aktif')
-            ->exists();
-
-        if ($penghuniBentrok) {
-            return back()
-                ->withInput()
-                ->withErrors(['penghuni_id' => 'Penghuni ini masih memiliki penyewaan aktif. Satu penghuni tidak bisa menyewa dua kamar aktif sekaligus.']);
-        }
-
-        if (! isset($validated['tarif']) || $validated['tarif'] === null) {
-            $kamar = Kamar::with('kelasKamar')->findOrFail($validated['kamar_id']);
-            $validated['tarif'] = $kamar->kelasKamar->harga_kamar ?? 0;
-        }
-
-        $validated['masa_sewa'] = $validated['masa_sewa'] ?? 1;
-        $validated['status'] = 'aktif';
-        $validated['selesai'] = null;
-
-        Penyewaan::create($validated);
-
-        return redirect()->route('penyewaan.index')->with('success', 'Penyewaan baru berhasil dicatat.');
+        return redirect()
+            ->route('penyewaan.index')
+            ->with('success', 'Penyewaan baru berhasil dicatat dan status kamar otomatis menjadi Terisi.');
     }
 
-    public function selesaikan(Request $request, Penyewaan $penyewaan)
+    public function selesaikan(Request $request, Penyewaan $penyewaan): RedirectResponse
     {
-        if ($penyewaan->status !== 'aktif') {
-            return back()->withErrors(['status' => 'Penyewaan ini sudah berstatus selesai.']);
-        }
-
-        $tanggalMulai = Carbon::parse($penyewaan->mulai)->toDateString();
+        $tanggalMulai = Carbon::parse($penyewaan->mulai->toDateString(), 'Asia/Jakarta')->toDateString();
 
         $validated = $request->validate([
-            'selesai' => 'nullable|date|after_or_equal:'.$tanggalMulai,
+            'selesai' => ['nullable', 'date', 'after_or_equal:'.$tanggalMulai],
         ]);
 
-        $penyewaan->update([
-            'status' => 'selesai',
-            'selesai' => $validated['selesai'] ?? now()->toDateString(),
-        ]);
+        $tglSelesai = isset($validated['selesai']) && $validated['selesai'] !== null
+            ? Carbon::parse($validated['selesai'], 'Asia/Jakarta')->toDateString()
+            : Carbon::today('Asia/Jakarta')->toDateString();
 
-        return redirect()->route('penyewaan.index')->with('success', 'Penyewaan telah diselesaikan dan kamar kini tersedia.');
+        $hasil = DB::transaction(function () use ($penyewaan, $tglSelesai): array {
+            $sewa = Penyewaan::query()
+                ->lockForUpdate()
+                ->findOrFail($penyewaan->id);
+
+            if ($sewa->status !== 'aktif') {
+                return ['error' => ['status' => 'Hanya penyewaan berstatus aktif yang dapat diselesaikan.']];
+            }
+
+            $mulaiAktual = Carbon::parse($sewa->mulai->toDateString(), 'Asia/Jakarta')->toDateString();
+            if ($tglSelesai < $mulaiAktual) {
+                return ['error' => ['selesai' => "Tanggal selesai tidak boleh lebih awal dari tanggal mulai ({$mulaiAktual})."]];
+            }
+
+            $sewa->update([
+                'status' => 'selesai',
+                'selesai' => $tglSelesai,
+            ]);
+
+            $tagihanDepan = Tagihan::query()
+                ->where('penyewaan_id', $sewa->id)
+                ->whereDate('periode_mulai', '>', $tglSelesai)
+                ->withExists('pembayaran')
+                ->lockForUpdate()
+                ->get();
+
+            $dihapus = 0;
+            $ditahan = 0;
+
+            foreach ($tagihanDepan as $tagihan) {
+                if ($tagihan->status_tagihan === 'belum_bayar' && ! $tagihan->pembayaran_exists) {
+                    $tagihan->delete();
+                    $dihapus++;
+                } else {
+                    $ditahan++;
+                }
+            }
+
+            $tunggakanBerjalan = Tagihan::query()
+                ->where('penyewaan_id', $sewa->id)
+                ->whereDate('periode_mulai', '<=', $tglSelesai)
+                ->where('status_tagihan', '!=', 'lunas')
+                ->count();
+
+            return [
+                'dihapus' => $dihapus,
+                'ditahan' => $ditahan,
+                'tunggakan' => $tunggakanBerjalan,
+            ];
+        });
+
+        if (isset($hasil['error'])) {
+            return back()->withErrors($hasil['error']);
+        }
+
+        $tglLabel = Carbon::parse($tglSelesai, 'Asia/Jakarta')->locale('id')->translatedFormat('d M Y');
+        $pesan = "Penyewaan selesai per {$tglLabel} dan kamar kini Tersedia kembali.";
+
+        if ($hasil['dihapus'] > 0) {
+            $pesan .= " {$hasil['dihapus']} tagihan periode mendatang yang belum dibayar ikut dihapus.";
+        }
+        if ($hasil['ditahan'] > 0) {
+            $pesan .= " Perhatian: {$hasil['ditahan']} tagihan periode mendatang tidak dihapus karena sudah memiliki riwayat pembayaran.";
+        }
+        if ($hasil['tunggakan'] > 0) {
+            $pesan .= " Catatan: masih ada {$hasil['tunggakan']} tagihan masa sewa yang berstatus belum lunas.";
+        }
+
+        return redirect()
+            ->route('penyewaan.index')
+            ->with('success', $pesan);
     }
 
-    public function destroy(Penyewaan $penyewaan)
+    public function destroy(Penyewaan $penyewaan): RedirectResponse
     {
         if ($penyewaan->tagihan()->exists()) {
             return back()->withErrors([

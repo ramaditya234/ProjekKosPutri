@@ -158,4 +158,62 @@ class SandyAuthTest extends TestCase
         $this->post('/reset-password', $reset)->assertSessionHasErrors('email');
         $this->post('/login', $reset)->assertRedirect('/dashboard');
     }
+
+    public function test_operational_route_role_boundaries(): void
+    {
+        $this->roles();
+        $penghuniId = DB::table('penghuni')->insertGetId([
+            'nama' => 'Penghuni Uji',
+            'kontak' => '081200000000',
+        ]);
+
+        $penghuni = User::factory()->create([
+            'role' => 'penghuni',
+            'penghuni_id' => $penghuniId,
+            'aktif' => true,
+        ]);
+        $pemilik = User::factory()->create([
+            'role' => 'pemilik',
+            'penghuni_id' => null,
+            'aktif' => true,
+        ]);
+        $admin = User::factory()->create([
+            'role' => 'admin',
+            'penghuni_id' => null,
+            'aktif' => true,
+        ]);
+        $adminNonaktif = User::factory()->create([
+            'role' => 'admin',
+            'penghuni_id' => null,
+            'aktif' => false,
+        ]);
+
+        // 1. Guest wajib diarahkan ke login (302)
+        foreach (['/penghuni', '/penyewaan', '/tagihan', '/admin/kamar', '/admin/laporan'] as $url) {
+            $this->get($url)->assertRedirect(route('login'));
+        }
+
+        // 2. Penyewa/penghuni aktif ditolak semua (403)
+        foreach (['/penghuni', '/penyewaan', '/tagihan', '/admin/kamar', '/admin/laporan'] as $url) {
+            $this->actingAs($penghuni)->get($url)->assertForbidden();
+        }
+
+        // 3. Pemilik: boleh baca /penyewaan & buka /admin/laporan, ditolak operasional & tulis
+        $this->actingAs($pemilik)->get('/penyewaan')->assertOk()->assertDontSee('Tambah Sewa');
+        $this->actingAs($pemilik)->get('/admin/laporan')->assertOk();
+        foreach (['/penyewaan/create', '/penghuni', '/tagihan', '/admin/kamar'] as $url) {
+            $this->actingAs($pemilik)->get($url)->assertForbidden();
+        }
+        $this->actingAs($pemilik)->post('/penyewaan', [])->assertForbidden();
+
+        // 4. Admin aktif: boleh operasional, ditolak /admin/laporan
+        foreach (['/penghuni', '/penyewaan', '/penyewaan/create', '/tagihan', '/admin/kamar'] as $url) {
+            $this->actingAs($admin)->get($url)->assertOk();
+        }
+        $this->actingAs($admin)->get('/admin/laporan')->assertForbidden();
+
+        // 5. Admin nonaktif (aktif = false): wajib ditolak di semua rute (bukti CekRole tidak bocor)
+        $this->actingAs($adminNonaktif)->get('/admin/kamar')->assertForbidden();
+        $this->actingAs($adminNonaktif)->get('/penyewaan')->assertForbidden();
+    }
 }
