@@ -9,8 +9,26 @@
         'waiting','pending' => ['Menunggu Pengaitan',($screen === 'waiting' ? 'Pendaftaran berhasil. ' : '').'Admin akan mencocokkan identitasmu. Data sewa dan tagihan masih terkunci.',null,null],
         'access' => ['Akun '.ucfirst($role),'Selamat datang, '.auth()->user()->nama.'.',null,null],
     };
+
+    $layout = 'layouts.guest';
+    if ($profile && auth()->check()) {
+        $userRole = \App\Http\Middleware\RequireKosRole::role(auth()->user());
+        $layout = match ($userRole) {
+            'admin', 'pemilik' => 'layouts.app',
+            'penyewa' => 'layouts.penyewa',
+            default => 'layouts.guest',
+        };
+        $title = match ($userRole) {
+            'admin' => 'Profil Admin',
+            'pemilik' => 'Profil Pemilik',
+            'penyewa' => 'Profil Penyewa',
+            default => 'Profil & Kata Sandi',
+        };
+    } elseif ($screen === 'access' && ($role ?? null) === 'penyewa') {
+        $layout = 'layouts.penyewa';
+    }
 @endphp
-@extends($screen === 'access' && ($role ?? null) === 'penyewa' ? 'layouts.penyewa' : 'layouts.guest')
+@extends($layout)
 
 @section('title', $title)
 
@@ -19,7 +37,10 @@
 @endpush
 
 @section('content')
-    <div class="flex flex-col gap-6">
+    <div @class([
+        'flex flex-col gap-6',
+        'mx-auto w-full max-w-3xl' => $profile,
+    ])>
         <div>
             <a
                 href="{{ $profile ? route('dashboard') : url('/') }}"
@@ -43,7 +64,7 @@
             </div>
         @endif
 
-        @if($errors->any())
+        @if(!$profile && $errors->any())
             <div class="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800" role="alert">
                 @foreach($errors->all() as $error)
                     <div>{{ $error }}</div>
@@ -52,9 +73,15 @@
         @endif
 
         @if($target)
-            <form method="post" action="{{ route($target) }}" class="flex flex-col gap-4">
+            <form method="post" action="{{ route($target) }}" @class([
+                'flex flex-col gap-4' => !$profile,
+                'grid grid-cols-1 gap-5 rounded-2xl border border-neutral-200 bg-white p-5 sm:grid-cols-2 sm:p-8' => $profile,
+            ])>
                 @csrf
-                @if($profile) @method('PATCH') @endif
+                @if($profile)
+                    @method('PATCH')
+                    <h2 class="col-span-full font-display text-lg font-semibold text-stone-950">Informasi akun</h2>
+                @endif
                 @if($screen === 'reset') <input type="hidden" name="token" value="{{ request()->route('token') }}"> @endif
 
                 @if($profile || $screen === 'register')
@@ -91,12 +118,19 @@
                 </div>
 
                 @if($profile)
-                    @include('auth.secret', ['key' => 'current_password', 'label' => 'Kata sandi saat ini', 'current' => true])
-                @endif
-
-                @if($screen !== 'forgot')
+                    <div class="col-span-full border-t border-neutral-200 pt-5">
+                        <h2 class="font-display text-lg font-semibold text-stone-950">Keamanan akun</h2>
+                        <p class="mt-1 text-sm text-neutral-600">Masukkan kata sandi saat ini untuk menyimpan perubahan.</p>
+                    </div>
+                    <div class="col-span-full">
+                        @include('auth.secret', ['key' => 'current_password', 'label' => 'Kata sandi saat ini', 'current' => true])
+                    </div>
+                    @include('auth.secret', ['key' => 'password', 'label' => 'Kata sandi baru', 'current' => false])
+                    @include('auth.secret', ['key' => 'password_confirmation', 'label' => 'Konfirmasi kata sandi', 'current' => false])
+                    <p class="col-span-full -mt-2 text-sm text-neutral-600">Jika kata sandi tetap sama, kosongkan kedua kolom terakhir.</p>
+                @elseif($screen !== 'forgot')
                     <div class="flex flex-col gap-1.5">
-                        @include('auth.secret', ['key' => 'password', 'label' => $profile || $screen === 'reset' ? 'Kata sandi baru' : 'Kata Sandi', 'current' => $screen === 'login'])
+                        @include('auth.secret', ['key' => 'password', 'label' => $screen === 'reset' ? 'Kata sandi baru' : 'Kata Sandi', 'current' => $screen === 'login'])
                         @if($screen === 'login')
                             <div class="flex justify-end pt-0.5">
                                 <a href="{{ route('password.request') }}" class="text-sm font-normal text-neutral-500 transition hover:text-black">
@@ -105,19 +139,27 @@
                             </div>
                         @else
                             @include('auth.secret', ['key' => 'password_confirmation', 'label' => 'Konfirmasi Kata Sandi', 'current' => false])
-                            @if($profile)
-                                <small class="text-xs text-neutral-500">Kosongkan kedua kolom terakhir jika kata sandi tetap sama.</small>
-                            @endif
                         @endif
                     </div>
                 @endif
 
-                <button
-                    type="submit"
-                    class="btn-aisya-dark mt-2 inline-flex h-11 w-full cursor-pointer items-center justify-center rounded-full border border-black/60 px-5 font-display text-base font-medium text-white transition hover:opacity-90"
-                >
-                    {{ $submit }}
-                </button>
+                @if($profile)
+                    <div class="col-span-full flex flex-wrap items-center justify-end gap-3 border-t border-neutral-200 pt-5">
+                        <a href="{{ route('dashboard') }}" class="inline-flex h-11 items-center justify-center rounded-full border border-black/15 px-5 text-sm font-medium text-stone-950 hover:bg-neutral-100">
+                            Batal
+                        </a>
+                        <button type="submit" class="btn-aisya-dark inline-flex h-11 cursor-pointer items-center justify-center rounded-full px-5 font-display text-sm font-medium text-white hover:opacity-90">
+                            {{ $submit }}
+                        </button>
+                    </div>
+                @else
+                    <button
+                        type="submit"
+                        class="btn-aisya-dark mt-2 inline-flex h-11 w-full cursor-pointer items-center justify-center rounded-full border border-black/60 px-5 font-display text-base font-medium text-white transition hover:opacity-90"
+                    >
+                        {{ $submit }}
+                    </button>
+                @endif
             </form>
         @endif
 
@@ -136,12 +178,6 @@
             >
                 {{ $screen === 'login' ? 'Daftar akun baru' : 'Masuk ke akun' }}
             </a>
-        @elseif($profile)
-            <div class="text-center">
-                <a href="{{ route('dashboard') }}" class="text-sm font-medium text-neutral-600 underline underline-offset-4 hover:text-black">
-                    Batal
-                </a>
-            </div>
         @elseif(in_array($screen, ['access', 'pending']))
             <div class="flex flex-col gap-3">
                 <a
@@ -157,7 +193,7 @@
                     </button>
                 </form>
             </div>
-        @else
+        @elseif(!$profile)
             <div class="text-center">
                 <a href="{{ route('login') }}" class="text-sm font-medium text-neutral-600 underline underline-offset-4 hover:text-black">
                     Kembali ke Masuk

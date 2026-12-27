@@ -8,11 +8,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Verifikasi Pembayaran | Kos Putri Aisyah</title>
+<title>Verifikasi Pembayaran | Kost Putri Aisyah</title>
 <link rel="stylesheet" href="{{ asset('verifikasi/admin.css') }}">
 </head>
 <body>
-<header><strong>Kos Putri Aisyah</strong><span>Admin</span></header>
+<header><strong>Kost Putri Aisyah</strong><span>Admin</span></header>
 <main>
 @if(!isset($item))
 <h1>Verifikasi Pembayaran</h1>

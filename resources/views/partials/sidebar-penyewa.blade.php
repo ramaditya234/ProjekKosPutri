@@ -12,7 +12,7 @@
                 </svg>
             </div>
             <div class="min-w-0 leading-tight">
-                <p class="truncate font-display text-base font-semibold text-stone-950">Kos Putri Aisya</p>
+                <p class="truncate font-display text-base font-semibold text-stone-950">Kost Putri Aisyah</p>
                 <p class="truncate text-xs text-black/60">Portal Penyewa</p>
             </div>
         </a>
