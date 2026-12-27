@@ -4,6 +4,7 @@ use App\Http\Controllers\SandyAuthController as Account;
 use App\Http\Middleware\RequireKosRole;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\PenghuniKamarController;
+use App\Http\Controllers\TagihanPenyewaController;
 
 Route::middleware('guest')->group(function (): void {
     Route::view('/login', 'auth.account', ['screen' => 'login'])->name('login');
@@ -28,9 +29,15 @@ Route::middleware('auth')->group(function (): void {
             ->middleware(RequireKosRole::class.':pemilik')->name('kos.pemilik');
         Route::view('/akses/penyewa', 'penghuni.dashboard', ['screen' => 'access', 'role' => 'penyewa'])
             ->middleware(RequireKosRole::class.':penyewa')->name('kos.penyewa');
-        Route::view('/penyewa/tagihan', 'penghuni.tagihan.index')
-            ->middleware(RequireKosRole::class.':penyewa')
-            ->name('penyewa.tagihan.index');
+        Route::middleware(RequireKosRole::class.':penyewa')->prefix('penyewa')->name('penyewa.')->group(function (): void {
+            Route::get('tagihan', [TagihanPenyewaController::class, 'index'])->name('tagihan.index');
+            Route::get('tagihan/{tagihan}/konfirmasi', [TagihanPenyewaController::class, 'create'])
+                ->whereNumber('tagihan')->name('pembayaran.create');
+            Route::post('tagihan/{tagihan}/konfirmasi', [TagihanPenyewaController::class, 'store'])
+                ->whereNumber('tagihan')->middleware('throttle:10,1')->name('pembayaran.store');
+            Route::get('pembayaran/{pembayaran}/bukti', [TagihanPenyewaController::class, 'bukti'])
+                ->whereNumber('pembayaran')->name('pembayaran.bukti');
+        });
         Route::get('/penyewa/kamar', [PenghuniKamarController::class, 'index'])
             ->middleware(RequireKosRole::class.':penyewa')
             ->name('penyewa.kamar.index');
