@@ -65,8 +65,10 @@
 <div class="dokumen"><strong>Bukti transfer · PDF</strong><p>Buka dokumen di tab baru untuk memeriksa nominal dan tanggal transfer.</p></div>
 @endif
 <a class="btn" href="{{ route('verifikasi.bukti',$item->id) }}" target="_blank" rel="noopener">Buka bukti ↗</a>
-@else
+@elseif($item->status === 'menunggu')
 <p>Bukti tidak tersedia. Pengajuan ini tidak dapat disetujui.</p>
+@else
+<p>Lampiran bukti transfer tidak tersedia.</p>
 @endif
 </section>
 <section>
@@ -74,6 +76,7 @@
 <dl>
 <dt>Periode</dt><dd>{{ $tgl($item->periode_mulai) }} – {{ $tgl($item->periode_akhir) }}</dd>
 <dt>Tanggal transfer</dt><dd>{{ $tgl($item->tgl_transfer) }}</dd>
+<dt>Bank / metode pembayaran</dt><dd>{{ filled($item->metode_pembayaran) ? $item->metode_pembayaran : 'Tidak tersedia' }}</dd>
 <dt>Jatuh tempo</dt><dd>{{ $tgl($item->jatuh_tempo) }}</dd>
 <dt>Total tagihan</dt><dd>{{ $rp($item->total) }}</dd>
 <dt>Nominal transfer</dt><dd>{{ $rp($item->nominal) }}</dd>
@@ -97,7 +100,11 @@
 <section><h2>Riwayat verifikasi</h2>
 @forelse($log as $l)
 <article><strong>{{ $label[$l->status_awal] }} → {{ $label[$l->status_akhir] }}</strong>
-<p>{{ $l->nama }} · {{ $l->created_at }}</p>{{ $l->alasan }}</article>
+<p>{{ $l->nama }} · @if($l->created_at)
+    {{ \Illuminate\Support\Carbon::parse($l->created_at, 'UTC')->setTimezone('Asia/Jakarta')->format('d/m/Y H:i:s') }} WIB
+@else
+    Waktu tidak tersedia
+@endif</p>{{ $l->alasan }}</article>
 @empty<p>Belum ada keputusan.</p>@endforelse
 </section>
 @endif

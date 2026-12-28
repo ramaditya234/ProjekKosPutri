@@ -16,7 +16,7 @@ final class Pemeriksaan
             ->join('penghuni as h', 'h.id', '=', 's.penghuni_id')
             ->join('kamar as k', 'k.id', '=', 's.kamar_id')
             ->join('users as u', 'u.id', '=', 'p.users_id')
-            ->select('p.id', 'p.tagihan_id', 'p.status', 'p.tgl_transfer', 'p.nominal', 'p.bukti_tf', 'p.users_id', 'u.penghuni_id as pengirim', 's.penghuni_id', 'h.nama', 'k.kode', 't.nominal as total', 't.status_tagihan', 't.periode_mulai', 't.periode_akhir', 't.jatuh_tempo');
+            ->select('p.id', 'p.tagihan_id', 'p.status', 'p.tgl_transfer', 'p.metode_pembayaran', 'p.nominal', 'p.bukti_tf', 'p.users_id', 'u.penghuni_id as pengirim', 's.penghuni_id', 'h.nama', 'k.kode', 't.nominal as total', 't.status_tagihan', 't.periode_mulai', 't.periode_akhir', 't.jatuh_tempo');
     }
 
     public function bukti(object $item): ?string

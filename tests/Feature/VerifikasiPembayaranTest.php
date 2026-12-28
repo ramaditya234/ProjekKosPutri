@@ -47,14 +47,14 @@ CREATE TABLE kamar(id INTEGER PRIMARY KEY,kode TEXT);
 CREATE TABLE penghuni(id INTEGER PRIMARY KEY,nama TEXT);
 CREATE TABLE penyewaan(id INTEGER PRIMARY KEY,kamar_id INTEGER,penghuni_id INTEGER);
 CREATE TABLE tagihan(id INTEGER PRIMARY KEY,penyewaan_id INTEGER,nominal INTEGER,status_tagihan TEXT,periode_mulai TEXT,periode_akhir TEXT,jatuh_tempo TEXT);
-CREATE TABLE pembayaran(id INTEGER PRIMARY KEY,tagihan_id INTEGER,users_id INTEGER,nominal INTEGER,tgl_transfer TEXT,status TEXT,bukti_tf TEXT);
+CREATE TABLE pembayaran(id INTEGER PRIMARY KEY,tagihan_id INTEGER,users_id INTEGER,nominal INTEGER,tgl_transfer TEXT,status TEXT,bukti_tf TEXT,metode_pembayaran TEXT);
 CREATE TABLE riwayat_verif(id INTEGER PRIMARY KEY,pembayaran_id INTEGER,users_id INTEGER,status_awal TEXT,status_akhir TEXT,alasan TEXT,created_at TEXT);
 INSERT INTO users VALUES(1,'Admin Kos','admin',1,NULL),(2,'Rani','penghuni',1,6);
 INSERT INTO penghuni VALUES(6,'Rani');
 INSERT INTO kamar VALUES(3,'K-19');
 INSERT INTO penyewaan VALUES(4,3,6);
 INSERT INTO tagihan VALUES(5,4,800000,'menunggu_verifikasi','2026-12-01','2026-12-31','2026-12-05');
-INSERT INTO pembayaran VALUES(10,5,2,800000,'2026-12-04','menunggu','bukti-transfer/test.pdf');
+INSERT INTO pembayaran VALUES(10,5,2,800000,'2026-12-04','menunggu','bukti-transfer/test.pdf','Transfer Bank QA');
 SQL);
         $this->travelTo(now('Asia/Jakarta')->setDate(2026, 12, 7)->setTime(12, 0));
         $this->admin = User::findOrFail(1);
@@ -91,6 +91,38 @@ SQL);
         $this->get($this->url)->assertOk()->assertSee('Rp800.000');
         $this->get($this->url.'/bukti')->assertOk()->assertHeader('Content-Type', 'application/pdf');
         $this->get('/admin/verifikasi/999')->assertNotFound();
+    }
+
+    public function test_pesan_bukti_tidak_tersedia_mengikuti_status_pengajuan(): void
+    {
+        $this->actingAs($this->admin);
+        DB::table('pembayaran')->where('id', 10)->update(['bukti_tf' => null]);
+        $this->get($this->url)->assertOk()
+            ->assertSee('Pengajuan ini tidak dapat disetujui.');
+
+        foreach (['diterima', 'ditolak'] as $status) {
+            DB::table('pembayaran')->where('id', 10)->update(['status' => $status]);
+            $this->get($this->url)->assertOk()
+                ->assertSee('Lampiran bukti transfer tidak tersedia.')
+                ->assertDontSee('Pengajuan ini tidak dapat disetujui.');
+        }
+    }
+
+    public function test_detail_metode_dan_waktu_verifikasi_wib(): void
+    {
+        DB::table('riwayat_verif')->insert([
+            'pembayaran_id' => 10, 'users_id' => 1,
+            'status_awal' => 'menunggu', 'status_akhir' => 'ditolak',
+            'created_at' => '2026-12-27 21:19:07',
+        ]);
+        DB::table('pembayaran')->where('id', 10)->update(['status' => 'ditolak']);
+
+        $this->actingAs($this->admin)->get($this->url)->assertOk()
+            ->assertSee('Transfer Bank QA')
+            ->assertSee('28/12/2026 04:19:07 WIB');
+
+        DB::table('pembayaran')->where('id', 10)->update(['metode_pembayaran' => null]);
+        $this->get($this->url)->assertOk()->assertSee('Tidak tersedia');
     }
 
     public function test_setuju_dan_cegah_pengiriman_ganda(): void
