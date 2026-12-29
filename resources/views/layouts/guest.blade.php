@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>@yield('title', 'Masuk') — {{ config('app.name', 'Kos Putri Aisya') }}</title>
+    <title>@yield('title', 'Masuk') — {{ config('app.name', 'Kost Putri Aisyah') }}</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -25,8 +25,8 @@
                 </svg>
             </div>
             <div class="leading-tight drop-shadow-sm">
-                <p class="font-display text-lg font-semibold text-white">Kos Putri Aisya</p>
-                <p class="text-xs text-white/80">Sistem Informasi Manajemen Kos</p>
+                <p class="font-display text-lg font-semibold text-white">Kost Putri Aisyah</p>
+                <p class="text-xs text-white/80">Sistem Informasi Manajemen Kost</p>
             </div>
         </a>
 
@@ -46,7 +46,7 @@
         </div>
 
         <p class="mt-6 text-center text-xs text-white/80 drop-shadow-sm">
-            © {{ date('Y') }} Kos Putri Aisya
+            © {{ date('Y') }} Kost Putri Aisyah
         </p>
     </div>
 

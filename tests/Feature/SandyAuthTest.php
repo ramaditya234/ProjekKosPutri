@@ -85,6 +85,14 @@ class SandyAuthTest extends TestCase
             $routeRole = $role === 'penghuni' ? 'penyewa' : $role;
             $this->actingAs($user)->get('/dashboard')->assertRedirect('/akses/'.$routeRole);
             $response = $this->get('/akses/'.$routeRole)->assertOk();
+
+            $profile = $this->get(route('kos.profile'))->assertOk();
+            $profile->assertSee('Profil '.ucfirst($routeRole));
+            $profile->assertSee($routeRole === 'penyewa'
+                ? 'Portal Penyewa'
+                : 'Dashboard '.ucfirst($routeRole));
+
+
             if ($routeRole === 'penyewa') {
                 $response->assertSee('Portal Penyewa');
             }

@@ -111,7 +111,7 @@
                     Kamar Saya & Tata Tertib
                 </h1>
                 <p class="mt-2 font-sans text-sm text-neutral-500">
-                    Rincian unit kamar yang sedang ditempati beserta panduan aturan tinggal di Kos Putri Aisya.
+                    Rincian unit kamar yang sedang ditempati beserta panduan aturan tinggal di Kost Putri Aisyah.
                 </p>
             </div>
 
