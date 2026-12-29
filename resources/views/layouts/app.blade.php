@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="[scrollbar-gutter:stable]">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -41,7 +41,7 @@
         </aside>
 
         {{-- Sidebar Desktop --}}
-        <aside class="hidden lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-72 lg:shrink-0 lg:flex-col">
+        <aside class="hidden lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-64 lg:shrink-0 lg:flex-col">
             @include('partials.sidebar-admin')
         </aside>
 
@@ -49,7 +49,7 @@
         <div class="flex min-w-0 flex-1 flex-col">
             @include('partials.topbar', ['panel' => 'admin'])
 
-            <main class="flex-1 px-4 py-6 sm:px-6 lg:px-10 lg:py-8">
+            <main class="flex-1 px-4 py-5 sm:px-6 lg:px-8 lg:py-6">
                 <div class="mx-auto w-full max-w-6xl">
                     @include('partials.flash-alerts')
 

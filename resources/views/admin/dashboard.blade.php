@@ -67,10 +67,10 @@
     <div class="space-y-6">
         {{-- Sapaan --}}
         <div>
-            <h2 class="font-display text-2xl font-medium tracking-tight text-stone-950 sm:text-3xl lg:text-4xl">
+            <h2 class="font-display text-2xl font-medium tracking-tight text-stone-950 sm:text-3xl">
                 Selamat datang, {{ $namaPengguna }}
             </h2>
-            <p class="mt-2 text-sm text-neutral-500">
+            <p class="mt-1.5 text-sm text-neutral-500">
                 Pantau kamar, tagihan, dan pembayaran dalam satu tempat.
             </p>
         </div>
@@ -78,16 +78,16 @@
         {{-- 4 Kartu Ringkasan KPI --}}
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4 xl:gap-5">
             @foreach($stats as $item)
-                <div class="flex min-h-[140px] flex-col justify-between rounded-2xl border border-neutral-200 bg-white p-5">
+                <div class="flex min-h-[128px] flex-col justify-between rounded-2xl border border-neutral-200 bg-white p-4 sm:p-5">
                     <div>
                         <p class="text-xs font-semibold tracking-wide text-neutral-500">
                             {{ $item['label'] }}
                         </p>
-                        <p class="mt-3 font-display text-3xl font-semibold text-stone-950">
+                        <p class="mt-2.5 font-display text-2xl font-semibold text-stone-950">
                             {{ $item['value'] }}
                         </p>
                     </div>
-                    <p class="mt-4 text-xs text-neutral-500">
+                    <p class="mt-3 text-xs text-neutral-500">
                         {{ $item['desc'] }}
                     </p>
                 </div>

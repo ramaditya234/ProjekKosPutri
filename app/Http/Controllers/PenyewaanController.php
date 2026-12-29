@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Middleware\RequireKosRole;
 use App\Models\Kamar;
 use App\Models\Pembayaran;
 use App\Models\Penghuni;
@@ -59,6 +60,25 @@ class PenyewaanController extends Controller
             ])
             ->sum('nominal');
 
+        $isAdmin = $request->user() !== null
+            && RequireKosRole::role($request->user()) === 'admin';
+
+        $kamar = $isAdmin
+            ? Kamar::with('kelasKamar')
+                ->where('aktif', true)
+                ->whereDoesntHave('penyewaan', fn ($query) => $query->where('status', 'aktif'))
+                ->orderBy('kode')
+                ->get()
+            : collect();
+        $penghuni = $isAdmin
+            ? Penghuni::query()
+                ->whereDoesntHave('penyewaanAktif')
+                ->orderBy('nama')
+                ->get()
+            : collect();
+        $adaKamarAktif = $isAdmin ? Kamar::where('aktif', true)->exists() : false;
+        $adaPenghuni = $isAdmin ? Penghuni::exists() : false;
+
         return view('admin.penyewaan.index', compact(
             'penyewaan',
             'search',
@@ -67,22 +87,18 @@ class PenyewaanController extends Controller
             'jumlahKamarTersedia',
             'segeraJatuhTempo',
             'totalPendapatan',
+            'kamar',
+            'penghuni',
+            'adaKamarAktif',
+            'adaPenghuni',
         ));
     }
 
-    public function create(): View
+    public function create(Request $request): View
     {
-        $kamarTerpakai = Penyewaan::aktif()->pluck('kamar_id')->toArray();
-        $penghuniAktif = Penyewaan::aktif()->pluck('penghuni_id')->toArray();
+        $request->session()->now('open_modal', 'tambah-sewa');
 
-        $kamar = Kamar::with('kelasKamar')
-            ->where('aktif', true)
-            ->orderBy('kode')
-            ->get();
-
-        $penghuni = Penghuni::orderBy('nama')->get();
-
-        return view('admin.penyewaan.create', compact('kamar', 'penghuni', 'kamarTerpakai', 'penghuniAktif'));
+        return $this->index($request);
     }
 
     public function store(Request $request): RedirectResponse
@@ -104,7 +120,8 @@ class PenyewaanController extends Controller
                 ->findOrFail($validated['kamar_id']);
 
             if (! $kamar->aktif) {
-                return back()
+                return redirect()
+                    ->route('penyewaan.index')
                     ->withInput()
                     ->withErrors(['kamar_id' => 'Kamar ini berstatus nonaktif dan tidak dapat disewakan.']);
             }
@@ -118,7 +135,8 @@ class PenyewaanController extends Controller
                 ->exists();
 
             if ($kamarBentrok) {
-                return back()
+                return redirect()
+                    ->route('penyewaan.index')
                     ->withInput()
                     ->withErrors(['kamar_id' => 'Kamar ini sedang ditempati oleh penyewaan yang masih aktif. Selesaikan sewa sebelumnya terlebih dahulu.']);
             }
@@ -128,7 +146,8 @@ class PenyewaanController extends Controller
                 ->exists();
 
             if ($penghuniBentrok) {
-                return back()
+                return redirect()
+                    ->route('penyewaan.index')
                     ->withInput()
                     ->withErrors(['penghuni_id' => 'Penghuni ini masih memiliki penyewaan aktif. Satu penghuni tidak bisa menyewa dua kamar aktif sekaligus.']);
             }
@@ -144,7 +163,8 @@ class PenyewaanController extends Controller
             if ($riwayatBentrok !== null) {
                 $tglSelesai = Carbon::parse($riwayatBentrok->selesai)->locale('id')->translatedFormat('d M Y');
 
-                return back()
+                return redirect()
+                    ->route('penyewaan.index')
                     ->withInput()
                     ->withErrors(['mulai' => "Tanggal mulai bentrok dengan riwayat sewa selesai hingga {$tglSelesai}. Pilih tanggal mulai pada atau setelah {$tglSelesai}."]);
             }

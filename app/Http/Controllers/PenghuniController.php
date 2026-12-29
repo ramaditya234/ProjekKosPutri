@@ -6,6 +6,7 @@ use App\Models\Penghuni;
 use App\Models\Penyewaan;
 use App\Models\User;
 use Carbon\Carbon;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
@@ -86,14 +87,11 @@ class PenghuniController extends Controller
         ));
     }
 
-    public function create()
+    public function create(): RedirectResponse
     {
-        $akunTersedia = User::where('role', 'penghuni')
-            ->whereNull('penghuni_id')
-            ->orderBy('nama')
-            ->get();
-
-        return view('admin.penghuni.create', compact('akunTersedia'));
+        return redirect()
+            ->route('penghuni.index')
+            ->with('open_modal', 'tambah-penghuni');
     }
 
     public function store(Request $request)
