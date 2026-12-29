@@ -7,6 +7,7 @@ use App\Models\KelasKamar;
 use App\Models\Penghuni;
 use App\Models\Penyewaan;
 use App\Models\Tagihan;
+use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -14,6 +15,20 @@ use Tests\TestCase;
 class TagihanControllerTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->withoutVite();
+
+        $admin = User::factory()->create([
+            'role' => 'admin',
+            'aktif' => true,
+        ]);
+
+        $this->actingAs($admin);
+    }
 
     public function test_admin_tagihan_page_shows_summary_and_filters_by_status_and_search(): void
     {
@@ -32,7 +47,7 @@ class TagihanControllerTest extends TestCase
             ->assertViewHas('totalBelumDibayar', 1)
             ->assertViewHas('totalMenunggak', 1)
             ->assertViewHas('totalLunas', 1)
-            ->assertViewHas('tagihan', fn ($tagihan) => $tagihan->total() === 1);
+            ->assertViewHas('tagihan', fn($tagihan) => $tagihan->total() === 1);
     }
 
     public function test_tagihan_page_paginates_ten_rows_and_preserves_filters(): void
@@ -45,7 +60,7 @@ class TagihanControllerTest extends TestCase
 
         $this->get(route('tagihan.index', ['q' => 'Penghuni', 'status' => 'semua']))
             ->assertOk()
-            ->assertViewHas('tagihan', fn ($tagihan) => $tagihan->total() === 11 && $tagihan->count() === 10)
+            ->assertViewHas('tagihan', fn($tagihan) => $tagihan->total() === 11 && $tagihan->count() === 10)
             ->assertSee('page=2');
     }
 
