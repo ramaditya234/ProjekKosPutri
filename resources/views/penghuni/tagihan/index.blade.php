@@ -4,40 +4,6 @@
 
 @section('content')
     @php
-        // Placeholder sementara sampai dikirim dari controller khusus penghuni (terfilter penghuni_id login)
-        $tagihanTerbaru = $tagihanTerbaru ?? [
-            'id' => null,
-            'periode_label' => 'Periode Desember 2026',
-            'kamar' => 'Non-AC 14 m² K-02',
-            'periode_sewa' => '12 Nov – 12 Des 2026',
-            'jatuh_tempo' => '12 Desember 2026',
-            'nominal' => 800000,
-            'sudah_dibayar' => 0,
-            'sisa_tagihan' => 800000,
-            'status' => 'menunggak',
-        ];
-
-        $tahunLabel = $tahunLabel ?? 'Periode Tahun 2026';
-
-        $riwayatPembayaran = $riwayatPembayaran ?? [
-            [
-                'id' => null,
-                'periode' => 'November 2026',
-                'tanggal_transfer' => '12 Nov 2026',
-                'nominal' => 800000,
-                'status' => 'disetujui',
-                'alasan' => null,
-            ],
-            [
-                'id' => null,
-                'periode' => 'Oktober 2026',
-                'tanggal_transfer' => '11 Okt 2026',
-                'nominal' => 800000,
-                'status' => 'disetujui',
-                'alasan' => null,
-            ],
-        ];
-
         $normalisasiStatus = static function (?string $status): string {
             $kunci = strtolower(trim(str_replace('_', ' ', (string) $status)));
 
@@ -48,13 +14,6 @@
         $sudahDibayar = (int) ($tagihanTerbaru['sudah_dibayar'] ?? 0);
         $sisaTagihan = (int) ($tagihanTerbaru['sisa_tagihan'] ?? max(0, $totalTagihan - $sudahDibayar));
         $statusTagihan = $tagihanTerbaru ? $normalisasiStatus($tagihanTerbaru['status'] ?? '') : '';
-
-        $createBuktiRouteExists = \Illuminate\Support\Facades\Route::has('penyewa.pembayaran.create');
-        $konfirmasiUrl = ($createBuktiRouteExists && ! empty($tagihanTerbaru['id']))
-            ? route('penyewa.pembayaran.create', $tagihanTerbaru['id'])
-            : '#';
-
-        $lihatBuktiRouteExists = \Illuminate\Support\Facades\Route::has('penyewa.pembayaran.bukti');
     @endphp
 
     <div class="space-y-6">
@@ -68,7 +27,19 @@
             </p>
         </div>
 
-        {{-- 3 Kartu Ringkasan KPI --}}
+        @if($pilihan->count() > 1)
+            <form method="get" action="{{ route('penyewa.tagihan.index') }}" class="flex flex-wrap items-center gap-3 text-sm">
+                <label for="tagihan">Periode tagihan</label>
+                <select id="tagihan" name="tagihan" class="max-w-full rounded-full border border-neutral-300 bg-white px-4 py-2">
+                    @foreach($pilihan as $opsi)
+                        <option value="{{ $opsi->id }}" @selected($opsi->id === $tagihanTerbaru['id'])>
+                            {{ $opsi->periode_mulai->locale('id')->translatedFormat('F Y') }} · {{ $opsi->penyewaan->kamar->kode }}
+                        </option>
+                    @endforeach
+                </select>
+                <button type="submit" class="btn-aisya-dark rounded-full px-5 py-2 text-white">Tampilkan</button>
+            </form>
+        @endif
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-3 lg:gap-5">
             <div class="flex min-h-[136px] flex-col justify-between rounded-2xl border border-neutral-200 bg-white p-5">
                 <div>
@@ -118,7 +89,7 @@
             <div class="flex flex-wrap items-center justify-between gap-3 pb-4">
                 <div>
                     <h3 class="font-display text-lg font-semibold text-stone-950 sm:text-xl">
-                        Tagihan terbaru
+                        {{ request()->has('tagihan') ? 'Rincian tagihan' : 'Tagihan terbaru' }}
                     </h3>
                     <p class="mt-0.5 text-xs text-neutral-500">
                         {{ $tagihanTerbaru['periode_label'] ?? 'Belum ada tagihan diterbitkan' }}
@@ -134,7 +105,7 @@
                 {{-- Header Kolom Desktop --}}
                 <div class="hidden grid-cols-4 gap-6 border-y border-neutral-200 py-3 text-xs font-semibold tracking-wide text-neutral-500 sm:grid">
                     <div>KAMAR</div>
-                    <div>PERIODE SEWA</div>
+                    <div>PERIODE TAGIHAN</div>
                     <div>JATUH TEMPO</div>
                     <div>TOTAL TAGIHAN</div>
                 </div>
@@ -146,8 +117,8 @@
                         <dd class="mt-1 font-semibold text-stone-950 sm:mt-0">{{ $tagihanTerbaru['kamar'] ?? '-' }}</dd>
                     </div>
                     <div>
-                        <dt class="text-[11px] font-semibold tracking-wide text-neutral-500 sm:hidden">PERIODE SEWA</dt>
-                        <dd class="mt-1 font-semibold text-stone-950 sm:mt-0">{{ $tagihanTerbaru['periode_sewa'] ?? '-' }}</dd>
+                        <dt class="text-[11px] font-semibold tracking-wide text-neutral-500 sm:hidden">PERIODE TAGIHAN</dt>
+                        <dd class="mt-1 font-semibold text-stone-950 sm:mt-0">{{ $tagihanTerbaru['periode_tagihan'] ?? '-' }}</dd>
                     </div>
                     <div>
                         <dt class="text-[11px] font-semibold tracking-wide text-neutral-500 sm:hidden">JATUH TEMPO</dt>
@@ -164,19 +135,20 @@
                 {{-- Baris Aksi Konfirmasi Pembayaran --}}
                 <div class="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <p class="text-xs text-zinc-500">
-                        @if($statusTagihan === 'lunas' || $sisaTagihan <= 0)
+                        @if($statusTagihan === 'lunas')
                             Tagihan periode ini sudah lunas dan terverifikasi.
                         @elseif($statusTagihan === 'menunggu verifikasi')
                             Bukti pembayaran sudah dikirim dan sedang menunggu verifikasi Admin.
+                        @elseif($tagihanTerbaru['boleh_bayar'])
+                            Sudah transfer? Kirim bukti pembayaran untuk diverifikasi.
                         @else
-                            Sudah melakukan transfer? Kirim bukti pembayaran untuk diverifikasi
+                            Hubungi Admin untuk memeriksa nominal pembayaran.
                         @endif
                     </p>
 
-                    @if($statusTagihan !== 'lunas' && $sisaTagihan > 0)
+                    @if($tagihanTerbaru['boleh_bayar'])
                         <a
-                            href="{{ $konfirmasiUrl }}"
-                            @if($konfirmasiUrl === '#') title="Route penyewa.pembayaran.create belum dibuat" @endif
+                            href="{{ route('penyewa.pembayaran.create', $tagihanTerbaru['id']) }}"
                             class="btn-aisya-dark inline-flex h-11 shrink-0 items-center justify-center rounded-full border border-black/60 px-6 text-sm font-medium text-white transition hover:opacity-90"
                         >
                             Konfirmasi Pembayaran
@@ -217,13 +189,10 @@
                         @forelse($riwayatPembayaran as $index => $pembayaran)
                             @php
                                 $statusBayar = $normalisasiStatus($pembayaran['status'] ?? '');
-                                $buktiUrl = ($lihatBuktiRouteExists && ! empty($pembayaran['id']))
-                                    ? route('penyewa.pembayaran.bukti', $pembayaran['id'])
-                                    : '#';
                             @endphp
                             <tr class="transition hover:bg-neutral-50">
                                 <td class="px-3 py-3.5 text-center font-semibold">
-                                    {{ $index + 1 }}
+                                    {{ $riwayatPembayaran->firstItem() + $index }}
                                 </td>
                                 <td class="px-3 py-3.5 whitespace-nowrap">
                                     {{ $pembayaran['periode'] ?? '-' }}
@@ -241,13 +210,13 @@
                                     @endif
                                 </td>
                                 <td class="px-3 py-3.5 whitespace-nowrap">
-                                    <a
-                                        href="{{ $buktiUrl }}"
-                                        @if($buktiUrl === '#') title="Route penyewa.pembayaran.bukti belum dibuat" @endif
-                                        class="text-sm font-medium text-stone-950 underline underline-offset-4 transition hover:text-neutral-600"
-                                    >
-                                        Lihat bukti
-                                    </a>
+                                    @if($pembayaran['ada_bukti'])
+                                        <a href="{{ route('penyewa.pembayaran.bukti', $pembayaran['id']) }}" class="font-medium underline underline-offset-4">
+                                            Unduh bukti
+                                        </a>
+                                    @else
+                                        <span class="text-neutral-500">Tidak tersedia</span>
+                                    @endif
                                 </td>
                             </tr>
                         @empty
@@ -260,6 +229,7 @@
                     </tbody>
                 </table>
             </div>
+            {{ $riwayatPembayaran->links() }}
         </section>
     </div>
 @endsection
