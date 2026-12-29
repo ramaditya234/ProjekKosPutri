@@ -5,7 +5,7 @@
     $pendingCount = (int) ($pendingVerifikasiCount ?? 0);
 @endphp
 
-<header class="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-black/10 bg-white px-4 sm:px-6 lg:px-10">
+<header class="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-black/10 bg-white px-4 sm:px-6 lg:px-8">
     <div class="flex min-w-0 items-center gap-3">
         <button
             type="button"

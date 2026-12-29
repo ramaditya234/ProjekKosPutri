@@ -5,51 +5,51 @@
 @section('content')
     <div x-data="{ selectedPenghuni: null }" @keydown.escape.window="selectedPenghuni = null" class="space-y-6">
         <header>
-            <h1 class="font-display text-2xl font-medium tracking-tight text-stone-950 sm:text-3xl lg:text-4xl">Manajemen Penghuni</h1>
-            <p class="mt-2 text-sm text-neutral-500">Kelola data penghuni kos.</p>
+            <h1 class="font-display text-2xl font-medium tracking-tight text-stone-950 sm:text-3xl">Manajemen Penghuni</h1>
+            <p class="mt-1.5 text-sm text-neutral-500">Kelola data penghuni kos.</p>
         </header>
 
-        <section aria-label="Ringkasan penghuni" class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-            <article class="flex min-h-36 flex-col justify-between rounded-2xl border border-neutral-200 bg-white p-5">
+        <section aria-label="Ringkasan penghuni" class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 xl:gap-5">
+            <article class="flex min-h-[128px] flex-col justify-between rounded-2xl border border-neutral-200 bg-white p-4 sm:p-5">
                 <div>
                     <h2 class="text-xs font-semibold tracking-wide text-neutral-500">TOTAL PENGHUNI AKTIF</h2>
-                    <p class="mt-3 font-display text-2xl font-semibold text-green-600">{{ $jumlahAktif }} Orang</p>
+                    <p class="mt-2.5 font-display text-2xl font-semibold text-green-600">{{ $jumlahAktif }} Orang</p>
                 </div>
-                <p class="mt-4 text-xs text-neutral-500">Sedang menempati kamar</p>
+                <p class="mt-3 text-xs text-neutral-500">Sedang menempati kamar</p>
             </article>
-            <article class="flex min-h-36 flex-col justify-between rounded-2xl border border-neutral-200 bg-white p-5">
+            <article class="flex min-h-[128px] flex-col justify-between rounded-2xl border border-neutral-200 bg-white p-4 sm:p-5">
                 <div>
                     <h2 class="text-xs font-semibold tracking-wide text-neutral-500">SEGERA JATUH TEMPO</h2>
-                    <p class="mt-3 font-display text-2xl font-semibold text-red-600">{{ $segeraJatuhTempo }} Orang</p>
+                    <p class="mt-2.5 font-display text-2xl font-semibold text-red-600">{{ $segeraJatuhTempo }} Orang</p>
                 </div>
-                <p class="mt-4 text-xs text-neutral-500">Masa sewa berakhir dalam 7 hari</p>
+                <p class="mt-3 text-xs text-neutral-500">Masa sewa berakhir dalam 7 hari</p>
             </article>
-            <article class="flex min-h-36 flex-col justify-between rounded-2xl border border-neutral-200 bg-white p-5">
+            <article class="flex min-h-[128px] flex-col justify-between rounded-2xl border border-neutral-200 bg-white p-4 sm:p-5">
                 <div>
                     <h2 class="text-xs font-semibold tracking-wide text-neutral-500">RIWAYAT PENGHUNI</h2>
-                    <p class="mt-3 font-display text-2xl font-semibold text-amber-500">{{ $jumlahRiwayat }} Orang</p>
+                    <p class="mt-2.5 font-display text-2xl font-semibold text-amber-500">{{ $jumlahRiwayat }} Orang</p>
                 </div>
-                <p class="mt-4 text-xs text-neutral-500">Masa sewa telah berakhir</p>
+                <p class="mt-3 text-xs text-neutral-500">Masa sewa telah berakhir</p>
             </article>
         </section>
 
-        <section class="overflow-hidden rounded-2xl border border-neutral-200 bg-white">
-            <div class="flex flex-col gap-4 p-4 sm:p-5 xl:flex-row xl:items-center xl:justify-between">
-                <div class="shrink-0">
+        <section class="rounded-2xl border border-neutral-200 bg-white p-5">
+            <div class="mb-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+                <div class="min-w-0">
                     <h2 class="font-display text-lg font-semibold text-stone-950 sm:text-xl">Daftar Penghuni Kos</h2>
-                    <p class="mt-1 text-xs text-neutral-500">Kelola profil penghuni dan informasi penyewaan.</p>
+                    <p class="mt-0.5 text-xs text-neutral-500">Kelola profil penghuni dan informasi penyewaan.</p>
                 </div>
 
-                <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
-                    <form method="GET" action="{{ route('penghuni.index') }}" class="flex flex-col gap-2 sm:flex-row sm:items-center">
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <form method="GET" action="{{ route('penghuni.index') }}" class="flex flex-wrap items-center gap-2">
                         <label for="q" class="sr-only">Cari nama penghuni</label>
                         <div class="relative">
-                            <svg class="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                            <svg class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400" viewBox="0 0 20 20" fill="none" aria-hidden="true">
                                 <circle cx="8.7" cy="8.7" r="5.7" stroke="currentColor" stroke-width="1.5" />
                                 <path d="m13 13 4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
                             </svg>
                             <input id="q" name="q" type="search" value="{{ $search }}" placeholder="Cari nama penghuni"
-                                   class="h-10 w-full rounded-full border border-black/20 bg-white pl-10 pr-4 text-sm outline-none transition placeholder:text-neutral-400 focus:border-stone-700 focus:ring-2 focus:ring-stone-200 sm:w-64">
+                                   class="h-9 w-full rounded-full border border-black/20 bg-white pl-9 pr-3.5 text-sm outline-none transition placeholder:text-neutral-400 focus:border-stone-700 focus:ring-2 focus:ring-stone-200 sm:w-48">
                         </div>
 
                         <label id="status-label" class="sr-only">Filter status penghuni</label>
@@ -57,7 +57,7 @@
                             x-data="{ open: false, value: @js($status) }"
                             @click.outside="open = false"
                             @keydown.escape.window="if (open) { open = false; $refs.statusTrigger.focus() }"
-                            class="relative w-[140px] shrink-0"
+                            class="relative w-[132px] shrink-0"
                         >
                             <input type="hidden" name="status" :value="value">
                             <button
@@ -70,7 +70,7 @@
                                 @click="open = !open"
                                 @keydown.arrow-down.prevent="open = true; $nextTick(() => $refs.statusSemua.focus())"
                                 @keydown.arrow-up.prevent="open = true; $nextTick(() => $refs.statusKeluar.focus())"
-                                class="box-border flex h-10 w-full items-center justify-between gap-2 whitespace-nowrap rounded-full border border-neutral-300 bg-white px-4 text-left text-sm font-normal text-stone-800 outline-none transition focus:ring-2 focus:ring-neutral-200"
+                                class="box-border flex h-9 w-full items-center justify-between gap-2 whitespace-nowrap rounded-full border border-neutral-400 bg-white py-1.5 pl-3.5 pr-3 text-left text-sm font-normal text-stone-800 outline-none transition focus:ring-2 focus:ring-neutral-200"
                             >
                                 <span class="min-w-0 flex-1 truncate" x-text="({ semua: 'Semua', aktif: 'Aktif', keluar: 'Keluar' })[value]"></span>
                                 <svg class="h-4 w-4 shrink-0 text-neutral-600 transition-transform" :class="open ? 'rotate-180' : ''" viewBox="0 0 20 20" fill="none" aria-hidden="true">
@@ -108,20 +108,20 @@
                         <button type="submit" class="sr-only">Cari penghuni</button>
                     </form>
 
-                    <a href="{{ route('penghuni.create') }}" class="btn-aisya-dark inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-full border border-black/20 px-5 text-sm font-medium text-white shadow-sm transition hover:opacity-90">
+                    <button type="button" @click="$dispatch('open-tambah-penghuni')" class="btn-aisya-dark inline-flex h-9 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-black/20 px-4 text-sm font-medium text-white shadow-sm transition hover:opacity-90">
                         <svg class="h-4 w-4" viewBox="0 0 20 20" fill="none" aria-hidden="true">
                             <path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
                         </svg>
                         Tambah Penghuni
-                    </a>
+                    </button>
                 </div>
             </div>
 
             @if(session('success'))
-                <div class="mx-4 mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 sm:mx-5">{{ session('success') }}</div>
+                <div class="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{{ session('success') }}</div>
             @endif
-            @if($errors->any())
-                <div class="mx-4 mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 sm:mx-5">
+            @if($errors->any() && old('form_modal') !== 'tambah-penghuni')
+                <div class="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
                     <ul class="list-inside list-disc space-y-1">
                         @foreach($errors->all() as $error)
                             <li>{{ $error }}</li>
@@ -131,17 +131,17 @@
             @endif
 
             <div class="overflow-x-auto">
-                <table class="w-full min-w-[1050px] border-collapse text-left text-sm">
+                <table class="w-full min-w-[740px] border-collapse text-left text-sm">
                     <thead>
                         <tr class="border-y border-neutral-200 text-xs font-semibold tracking-wide text-neutral-500">
-                            <th scope="col" class="w-12 px-3 py-3 text-center">NO</th>
-                            <th scope="col" class="min-w-36 px-3 py-3">PENYEWA</th>
-                            <th scope="col" class="w-20 px-3 py-3">UNIT</th>
-                            <th scope="col" class="w-36 px-3 py-3">KELAS KAMAR</th>
-                            <th scope="col" class="w-32 px-3 py-3">WHATSAPP</th>
-                            <th scope="col" class="w-40 px-3 py-3">PERIODE SEWA</th>
-                            <th scope="col" class="w-32 px-3 py-3 text-center">STATUS</th>
-                            <th scope="col" class="w-32 px-3 py-3 text-center">TINDAKAN</th>
+                            <th scope="col" class="w-10 px-2 py-3 text-center">NO</th>
+                            <th scope="col" class="px-2.5 py-3">PENYEWA</th>
+                            <th scope="col" class="px-2.5 py-3">UNIT</th>
+                            <th scope="col" class="px-2.5 py-3">KELAS KAMAR</th>
+                            <th scope="col" class="px-2.5 py-3">WHATSAPP</th>
+                            <th scope="col" class="px-2.5 py-3">PERIODE SEWA</th>
+                            <th scope="col" class="px-2.5 py-3">STATUS</th>
+                            <th scope="col" class="px-2.5 py-3 text-right">TINDAKAN</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-neutral-200 text-stone-950">
@@ -174,31 +174,31 @@
                                     : $kontak;
                             @endphp
                             <tr class="transition hover:bg-neutral-50">
-                                <td class="px-3 py-3.5 text-center text-sm font-semibold text-neutral-500">{{ $penghuni->firstItem() + $index }}</td>
-                                <td class="px-3 py-3.5">
+                                <td class="px-2 py-3 text-center font-semibold text-neutral-500">{{ $penghuni->firstItem() + $index }}</td>
+                                <td class="px-2.5 py-3 whitespace-nowrap">
                                     <p class="font-medium">{{ $itemPenghuni->nama }}</p>
                                     <p class="mt-0.5 text-xs text-neutral-500">{{ $itemPenghuni->nik ?? 'NIK belum diisi' }}</p>
                                 </td>
-                                <td class="px-3 py-3.5 font-medium">{{ $sewaTampil?->kamar?->kode ?? '—' }}</td>
-                                <td class="px-3 py-3.5 text-xs text-neutral-700">
+                                <td class="px-2.5 py-3 whitespace-nowrap font-medium">{{ $sewaTampil?->kamar?->kode ?? '—' }}</td>
+                                <td class="px-2.5 py-3 whitespace-nowrap text-xs text-neutral-700">
                                     <p>{{ $sewaTampil?->kamar?->kelasKamar?->nama ?? '—' }}</p>
                                     @if($sewaTampil?->kamar?->kelasKamar?->ukuran)
                                         <p class="mt-0.5 text-neutral-500">{{ $sewaTampil->kamar->kelasKamar->ukuran }}</p>
                                     @endif
                                 </td>
-                                <td class="px-3 py-3.5 whitespace-nowrap text-neutral-700" title="{{ $kontak }}">{{ $kontakTampil }}</td>
-                                <td class="px-3 py-3.5 whitespace-nowrap text-neutral-700">
+                                <td class="px-2.5 py-3 whitespace-nowrap text-neutral-700" title="{{ $kontak }}">{{ $kontakTampil }}</td>
+                                <td class="px-2.5 py-3 whitespace-nowrap text-neutral-700">
                                     @if($sewaTampil)
                                         {{ $sewaTampil->mulai->locale('id')->translatedFormat('d M') }} – {{ $tanggalAkhir->locale('id')->translatedFormat('d M Y') }}
                                     @else
                                         —
                                     @endif
                                 </td>
-                                <td class="px-3 py-3.5 text-center">
-                                    <span class="inline-flex rounded-full px-3 py-1.5 text-[11px] font-bold {{ $kelasStatus }}">{{ $labelStatus }}</span>
+                                <td class="px-2.5 py-3 whitespace-nowrap">
+                                    <span class="inline-flex rounded-full px-2.5 py-1 text-xs font-bold {{ $kelasStatus }}">{{ $labelStatus }}</span>
                                 </td>
-                                <td class="px-3 py-3.5">
-                                    <div class="flex items-center justify-center gap-2">
+                                <td class="px-2.5 py-3 text-right">
+                                    <div class="flex items-center justify-end gap-1.5">
                                         <button
                                             type="button"
                                             aria-label="Lihat detail {{ $itemPenghuni->nama }}"
@@ -276,7 +276,7 @@
                 </table>
             </div>
 
-            <div class="flex flex-col gap-3 border-t border-neutral-200 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+            <div class="mt-4 flex flex-col gap-3 border-t border-neutral-200 pt-3 sm:flex-row sm:items-center sm:justify-between">
                 <p class="text-xs text-neutral-500">Menampilkan {{ $penghuni->count() }} dari {{ $penghuni->total() }} penghuni</p>
                 @if($penghuni->hasPages())
                     <nav aria-label="Pagination" class="flex items-center justify-end gap-1">
@@ -296,61 +296,356 @@
             </div>
         </section>
 
-        <div x-cloak x-show="selectedPenghuni" x-transition.opacity @click.self="selectedPenghuni = null" class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-            <section role="dialog" aria-modal="true" aria-labelledby="detail-penghuni-title" class="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl">
-                <div class="flex items-start justify-between gap-4 border-b border-neutral-200 pb-4">
+        <div
+            x-cloak
+            x-show="selectedPenghuni"
+            x-transition.opacity
+            @click.self="selectedPenghuni = null"
+            class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+        >
+            <section
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="detail-penghuni-title"
+                class="flex max-h-[92vh] w-full max-w-[520px] flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white p-4 shadow-2xl"
+            >
+                {{-- Header --}}
+                <div class="flex shrink-0 items-start justify-between gap-3 border-b border-neutral-200 px-2 pb-3 pt-1">
                     <div>
-                        <h2 id="detail-penghuni-title" class="font-display text-xl font-semibold text-stone-950">Detail Penghuni</h2>
-                        <p class="mt-1 text-sm text-neutral-500" x-text="selectedPenghuni?.nama"></p>
+                        <h2 id="detail-penghuni-title" class="font-display text-lg font-semibold leading-tight text-stone-950">
+                            Detail Profil
+                        </h2>
+                        <p class="mt-0.5 font-sans text-xs font-normal text-neutral-500">
+                            Detail profil penyewa
+                        </p>
                     </div>
-                    <button type="button" @click="selectedPenghuni = null" aria-label="Tutup detail" class="flex h-8 w-8 items-center justify-center rounded-full text-xl text-neutral-600 hover:bg-neutral-100">&times;</button>
+                    <button
+                        type="button"
+                        @click="selectedPenghuni = null"
+                        aria-label="Tutup detail"
+                        class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-neutral-700 transition hover:bg-neutral-100"
+                    >
+                        <svg class="h-4 w-4" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                            <path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                        </svg>
+                    </button>
                 </div>
 
-                <div class="grid grid-cols-1 gap-4 py-5 sm:grid-cols-2">
-                    <div><p class="text-xs text-neutral-500">NIK</p><p class="mt-1 text-sm font-medium" x-text="selectedPenghuni?.nik || '—'"></p></div>
-                    <div><p class="text-xs text-neutral-500">WhatsApp</p><p class="mt-1 text-sm font-medium" x-text="selectedPenghuni?.kontak || '—'"></p></div>
-                    <div><p class="text-xs text-neutral-500">Kontak darurat</p><p class="mt-1 text-sm font-medium" x-text="selectedPenghuni?.kontakDarurat || '—'"></p></div>
-                    <div><p class="text-xs text-neutral-500">Pekerjaan/Kampus</p><p class="mt-1 text-sm font-medium" x-text="selectedPenghuni?.pekerjaan || '—'"></p></div>
-                    <div class="sm:col-span-2"><p class="text-xs text-neutral-500">Alamat</p><p class="mt-1 text-sm font-medium" x-text="selectedPenghuni?.alamat || '—'"></p></div>
-                    <div><p class="text-xs text-neutral-500">Unit / Kelas</p><p class="mt-1 text-sm font-medium"><span x-text="selectedPenghuni?.unit"></span><span> · </span><span x-text="selectedPenghuni?.kelas"></span></p></div>
-                    <div><p class="text-xs text-neutral-500">Periode sewa</p><p class="mt-1 text-sm font-medium" x-text="selectedPenghuni?.periode"></p></div>
-                    <div><p class="text-xs text-neutral-500">Status</p><p class="mt-1 text-sm font-semibold" x-text="selectedPenghuni?.status"></p></div>
-                    <div><p class="text-xs text-neutral-500">Akun terhubung</p><p class="mt-1 text-sm font-medium" x-text="selectedPenghuni?.akun || 'Belum terhubung'"></p></div>
-                    <div class="sm:col-span-2" x-show="selectedPenghuni?.foto">
-                        <p class="text-xs text-neutral-500">Foto KTP</p>
-                        <a :href="selectedPenghuni?.foto" target="_blank" rel="noopener" class="mt-1 inline-block text-sm font-medium text-stone-800 underline underline-offset-2">Lihat ukuran penuh</a>
+                {{-- Isi modal --}}
+                <div class="min-h-0 flex-1 overflow-y-auto pt-3">
+                    {{-- STATUS --}}
+                    <div class="border-b border-neutral-200 px-2 pb-3">
+                        <p class="font-sans text-[11px] font-semibold tracking-wide text-neutral-500">STATUS</p>
+                        <div
+                            :data-status-detail-penyewa="(selectedPenghuni?.status || '').toLowerCase()"
+                            class="mt-2 flex h-7 w-full items-center justify-center rounded-full px-3 font-sans text-[11px] font-bold tracking-wide"
+                            :class="{
+                                'bg-[#FFF7CC] text-[#633D2F]': selectedPenghuni?.status === 'AKAN HABIS',
+                                'bg-[#6EFFA8] text-[#064E3B]': selectedPenghuni?.status === 'AKTIF',
+                                'bg-[#C4C4C4] text-[#333333]': selectedPenghuni?.status === 'KELUAR',
+                                'bg-neutral-100 text-neutral-600': !['AKTIF', 'AKAN HABIS', 'KELUAR'].includes(selectedPenghuni?.status),
+                            }"
+                            x-text="selectedPenghuni?.status || '—'"
+                        ></div>
+                    </div>
+
+                    {{-- NAMA --}}
+                    <div class="border-b border-neutral-200 px-2 py-2.5">
+                        <p class="font-sans text-[11px] font-semibold tracking-wide text-neutral-500">NAMA</p>
+                        <p class="mt-1.5 font-sans text-sm font-semibold text-black" x-text="selectedPenghuni?.nama || '—'"></p>
+                    </div>
+
+                    {{-- NIK --}}
+                    <div class="border-b border-neutral-200 px-2 py-2.5">
+                        <p class="font-sans text-[11px] font-semibold tracking-wide text-neutral-500">NIK</p>
+                        <p class="mt-1.5 font-sans text-sm font-semibold tabular-nums text-black" x-text="selectedPenghuni?.nik || '—'"></p>
+                    </div>
+
+                    {{-- KELAS KAMAR --}}
+                    <div class="border-b border-neutral-200 px-2 py-2.5">
+                        <p class="font-sans text-[11px] font-semibold tracking-wide text-neutral-500">KELAS KAMAR</p>
+                        <p class="mt-1.5 font-sans text-sm font-semibold text-black" x-text="selectedPenghuni?.kelas || '—'"></p>
+                    </div>
+
+                    {{-- NOMOR WHATSAPP & PEKERJAAN/KAMPUS --}}
+                    <div class="grid grid-cols-1 gap-3 border-b border-neutral-200 px-2 py-2.5 sm:grid-cols-2 sm:gap-6">
+                        <div>
+                            <p class="font-sans text-[11px] font-semibold tracking-wide text-neutral-500">NOMOR WHATSAPP</p>
+                            <p class="mt-1.5 font-sans text-sm font-semibold tabular-nums text-black" x-text="selectedPenghuni?.kontak || '—'"></p>
+                        </div>
+                        <div>
+                            <p class="font-sans text-[11px] font-semibold tracking-wide text-neutral-500">PEKERJAAN/KAMPUS</p>
+                            <p class="mt-1.5 font-sans text-sm font-semibold text-black" x-text="selectedPenghuni?.pekerjaan || '—'"></p>
+                        </div>
+                    </div>
+
+                    {{-- FOTO KTP --}}
+                    <div class="px-2 pb-2 pt-3">
+                        <h3 class="text-center font-display text-sm font-semibold text-black">Foto KTP</h3>
+                        <div class="mt-2 flex h-44 w-full flex-col items-center justify-center overflow-hidden rounded-2xl border border-neutral-200 bg-neutral-50 px-4 py-3">
+                            <template x-if="selectedPenghuni?.foto">
+                                <div class="flex h-full w-full flex-col items-center justify-center gap-2">
+                                    <img
+                                        :src="selectedPenghuni.foto"
+                                        :alt="'Foto KTP ' + (selectedPenghuni?.nama || 'penghuni')"
+                                        class="max-h-28 w-auto rounded-lg object-contain"
+                                    >
+                                    <a
+                                        :href="selectedPenghuni.foto"
+                                        target="_blank"
+                                        rel="noopener"
+                                        class="font-sans text-xs font-medium text-black underline underline-offset-2 transition hover:text-neutral-600"
+                                    >
+                                        Lihat ukuran penuh
+                                    </a>
+                                </div>
+                            </template>
+
+                            <template x-if="!selectedPenghuni?.foto">
+                                <div class="text-center">
+                                    <p class="font-sans text-sm font-semibold text-black">Foto KTP</p>
+                                    <p class="mt-1 font-sans text-xs font-normal text-neutral-500">
+                                        Belum ada foto KTP yang diunggah
+                                    </p>
+                                </div>
+                            </template>
+                        </div>
                     </div>
                 </div>
 
-                <div class="flex flex-wrap items-center justify-between gap-3 border-t border-neutral-200 pt-4">
-                    <div class="flex flex-wrap gap-2">
-                        <form x-show="selectedPenghuni?.akun" :action="'{{ route('penghuni.lepas-akun', ['penghuni' => '__PENGHUNI__']) }}'.replace('__PENGHUNI__', selectedPenghuni?.id)" method="POST" onsubmit="return confirm('Lepas tautan akun dari penghuni ini?')">
+                {{-- Footer ringkas --}}
+                <div class="mt-2 flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-neutral-200 px-2 pt-3">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <a
+                            :href="'{{ route('penghuni.edit', ['penghuni' => '__PENGHUNI__']) }}'.replace('__PENGHUNI__', selectedPenghuni?.id ?? '')"
+                            class="inline-flex h-8 items-center justify-center rounded-full border border-neutral-300 bg-white px-3.5 text-xs font-medium text-stone-800 transition hover:bg-neutral-50"
+                        >
+                            Edit
+                        </a>
+
+                        <form
+                            x-show="selectedPenghuni?.akun"
+                            :action="'{{ route('penghuni.lepas-akun', ['penghuni' => '__PENGHUNI__']) }}'.replace('__PENGHUNI__', selectedPenghuni?.id ?? '')"
+                            method="POST"
+                            onsubmit="return confirm('Lepas tautan akun dari penghuni ini?')"
+                        >
                             @csrf
                             @method('DELETE')
-                            <button type="submit" class="rounded-full border border-neutral-300 px-4 py-2 text-xs font-medium text-stone-700 hover:bg-neutral-50">Lepas akun</button>
+                            <button type="submit" class="inline-flex h-8 items-center rounded-full border border-neutral-300 px-3.5 text-xs font-medium text-stone-700 transition hover:bg-neutral-50">
+                                Lepas akun
+                            </button>
                         </form>
-                        <form x-show="!selectedPenghuni?.akun && {{ $akunTersedia->isNotEmpty() ? 'true' : 'false' }}" :action="'{{ route('penghuni.hubungkan-akun', ['penghuni' => '__PENGHUNI__']) }}'.replace('__PENGHUNI__', selectedPenghuni?.id)" method="POST" class="flex items-center gap-2">
+
+                        <form
+                            x-show="!selectedPenghuni?.akun && {{ $akunTersedia->isNotEmpty() ? 'true' : 'false' }}"
+                            :action="'{{ route('penghuni.hubungkan-akun', ['penghuni' => '__PENGHUNI__']) }}'.replace('__PENGHUNI__', selectedPenghuni?.id ?? '')"
+                            method="POST"
+                            class="flex flex-wrap items-center gap-1.5"
+                        >
                             @csrf
-                            <select name="user_id" required class="max-w-40 rounded-full border border-neutral-300 bg-white px-3 py-2 text-xs">
+                            <select name="user_id" required class="h-8 max-w-40 rounded-full border border-neutral-300 bg-white px-3 text-xs">
                                 <option value="">Pilih akun</option>
                                 @foreach($akunTersedia as $akun)
                                     <option value="{{ $akun->id }}">{{ $akun->email }}</option>
                                 @endforeach
                             </select>
-                            <button type="submit" class="rounded-full bg-black px-4 py-2 text-xs font-medium text-white hover:bg-neutral-800">Hubungkan</button>
+                            <button type="submit" class="inline-flex h-8 items-center rounded-full bg-black px-3.5 text-xs font-medium text-white transition hover:bg-neutral-800">
+                                Hubungkan
+                            </button>
                         </form>
-                        <form :action="'{{ route('penghuni.destroy', ['penghuni' => '__PENGHUNI__']) }}'.replace('__PENGHUNI__', selectedPenghuni?.id)" method="POST" onsubmit="return confirm('Hapus data penghuni ini?')">
+
+                        <form
+                            :action="'{{ route('penghuni.destroy', ['penghuni' => '__PENGHUNI__']) }}'.replace('__PENGHUNI__', selectedPenghuni?.id ?? '')"
+                            method="POST"
+                            onsubmit="return confirm('Hapus data penghuni ini?')"
+                        >
                             @csrf
                             @method('DELETE')
-                            <button type="submit" class="rounded-full border border-red-200 px-4 py-2 text-xs font-medium text-red-700 hover:bg-red-50">Hapus</button>
+                            <button type="submit" class="inline-flex h-8 items-center rounded-full border border-red-200 px-3.5 text-xs font-medium text-red-700 transition hover:bg-red-50">
+                                Hapus
+                            </button>
                         </form>
                     </div>
-                    <div class="flex gap-2">
-                        <button type="button" @click="selectedPenghuni = null" class="rounded-full border border-neutral-300 px-4 py-2 text-sm font-medium text-stone-700 hover:bg-neutral-50">Tutup</button>
-                        <a :href="'{{ route('penghuni.edit', ['penghuni' => '__PENGHUNI__']) }}'.replace('__PENGHUNI__', selectedPenghuni?.id)" class="rounded-full bg-black px-5 py-2 text-sm font-medium text-white hover:bg-neutral-800">Edit</a>
-                    </div>
+                    <button type="button" @click="selectedPenghuni = null" class="rounded-full bg-black px-5 py-2 text-sm font-medium text-white hover:bg-neutral-800">Tutup</button>
                 </div>
             </section>
         </div>
     </div>
+
+    @push('modals')
+        @php
+            $bukaModalTambahPenghuni = session('open_modal') === 'tambah-penghuni'
+                || ($errors->any() && old('form_modal') === 'tambah-penghuni');
+        @endphp
+        <div
+            x-data="{
+                show: @js($bukaModalTambahPenghuni),
+                previewUrl: '',
+                previewName: '',
+                close() {
+                    this.show = false;
+                },
+                previewFile(event) {
+                    const file = event.target.files?.[0];
+                    if (!file) {
+                        return;
+                    }
+                    if (this.previewUrl) {
+                        URL.revokeObjectURL(this.previewUrl);
+                    }
+                    this.previewUrl = URL.createObjectURL(file);
+                    this.previewName = file.name;
+                },
+            }"
+            x-init="
+                $watch('show', value => document.body.classList.toggle('overflow-hidden', value));
+                if (show) { document.body.classList.add('overflow-hidden'); }
+            "
+            x-on:open-tambah-penghuni.window="show = true"
+            x-on:keydown.escape.window="if (show) close()"
+            x-cloak
+            x-show="show"
+            x-transition.opacity
+            @click.self="close()"
+            class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-3 sm:p-6"
+        >
+            <section
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="tambah-penghuni-title"
+                class="flex max-h-[90vh] w-full max-w-[680px] flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-2xl"
+            >
+                <header class="flex shrink-0 items-start justify-between gap-4 border-b border-neutral-200 bg-white px-5 py-4 sm:px-6">
+                    <div>
+                        <h2 id="tambah-penghuni-title" class="font-display text-lg font-semibold text-stone-950">Tambah Penghuni</h2>
+                        <p class="mt-0.5 text-xs text-neutral-500">Isi biodata penghuni kos baru.</p>
+                    </div>
+                    <button
+                        type="button"
+                        @click="close()"
+                        aria-label="Tutup modal tambah penghuni"
+                        class="-mr-1 -mt-1 inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-xl leading-none text-neutral-600 transition hover:bg-neutral-100 hover:text-black focus:outline-none focus:ring-2 focus:ring-neutral-300"
+                    >
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </header>
+
+                <form action="{{ route('penghuni.store') }}" method="POST" enctype="multipart/form-data" class="flex min-h-0 flex-1 flex-col">
+                    @csrf
+                    <input type="hidden" name="form_modal" value="tambah-penghuni">
+
+                    <div class="min-h-0 flex-1 space-y-3 overflow-y-auto px-5 py-4 sm:px-6">
+                        @if($bukaModalTambahPenghuni && $errors->any())
+                            <div class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800" role="alert">
+                                <ul class="list-inside list-disc space-y-1">
+                                    @foreach($errors->all() as $error)
+                                        <li>{{ $error }}</li>
+                                    @endforeach
+                                </ul>
+                            </div>
+                        @endif
+
+                        <div>
+                            <label for="tambah_nama" class="mb-1.5 block text-xs font-medium text-stone-800">Nama</label>
+                            <input id="tambah_nama" type="text" name="nama" value="{{ old('form_modal') === 'tambah-penghuni' ? old('nama') : '' }}" placeholder="Isi nama penyewa" required
+                                   class="h-11 w-full rounded-full border border-neutral-300 bg-white px-5 text-sm text-stone-900 outline-none transition placeholder:text-neutral-400 focus:border-neutral-500 focus:ring-2 focus:ring-neutral-200">
+                            @error('nama')<p class="mt-1 text-xs text-red-600">{{ $message }}</p>@enderror
+                        </div>
+
+                        <div>
+                            <label for="tambah_nik" class="mb-1.5 block text-xs font-medium text-stone-800">NIK</label>
+                            <input id="tambah_nik" type="text" name="nik" value="{{ old('form_modal') === 'tambah-penghuni' ? old('nik') : '' }}" placeholder="Masukkan NIK" required
+                                   class="h-11 w-full rounded-full border border-neutral-300 bg-white px-5 text-sm text-stone-900 outline-none transition placeholder:text-neutral-400 focus:border-neutral-500 focus:ring-2 focus:ring-neutral-200">
+                            @error('nik')<p class="mt-1 text-xs text-red-600">{{ $message }}</p>@enderror
+                        </div>
+
+                        <div>
+                            <label for="tambah_kontak_darurat" class="mb-1.5 block text-xs font-medium text-stone-800">Kontak darurat</label>
+                            <input id="tambah_kontak_darurat" type="text" name="kontak_darurat" value="{{ old('form_modal') === 'tambah-penghuni' ? old('kontak_darurat') : '' }}" placeholder="Nama & nomor kontak darurat"
+                                   class="h-11 w-full rounded-full border border-neutral-300 bg-white px-5 text-sm text-stone-900 outline-none transition placeholder:text-neutral-400 focus:border-neutral-500 focus:ring-2 focus:ring-neutral-200">
+                            @error('kontak_darurat')<p class="mt-1 text-xs text-red-600">{{ $message }}</p>@enderror
+                        </div>
+
+                        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
+                            <div>
+                                <label for="tambah_kontak" class="mb-1.5 block text-xs font-medium text-stone-800">No WhatsApp</label>
+                                <input id="tambah_kontak" type="text" name="kontak" value="{{ old('form_modal') === 'tambah-penghuni' ? old('kontak') : '' }}" placeholder="Masukkan nomor whatsapp" required
+                                       class="h-11 w-full rounded-full border border-neutral-300 bg-white px-5 text-sm text-stone-900 outline-none transition placeholder:text-neutral-400 focus:border-neutral-500 focus:ring-2 focus:ring-neutral-200">
+                                @error('kontak')<p class="mt-1 text-xs text-red-600">{{ $message }}</p>@enderror
+                            </div>
+                            <div>
+                                <label for="tambah_pekerjaan" class="mb-1.5 block text-xs font-medium text-stone-800">Pekerjaan/Kampus</label>
+                                <input id="tambah_pekerjaan" type="text" name="pekerjaan" value="{{ old('form_modal') === 'tambah-penghuni' ? old('pekerjaan') : '' }}" placeholder="Pekerjaan/nama kampus"
+                                       class="h-11 w-full rounded-full border border-neutral-300 bg-white px-5 text-sm text-stone-900 outline-none transition placeholder:text-neutral-400 focus:border-neutral-500 focus:ring-2 focus:ring-neutral-200">
+                                @error('pekerjaan')<p class="mt-1 text-xs text-red-600">{{ $message }}</p>@enderror
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
+                            <div>
+                                <label for="tambah_alamat" class="mb-1.5 block text-xs font-medium text-stone-800">Alamat <span class="font-normal text-neutral-500">(opsional)</span></label>
+                                <textarea id="tambah_alamat" name="alamat" rows="2" placeholder="Masukkan alamat penghuni"
+                                          class="w-full rounded-2xl border border-neutral-300 bg-white px-5 py-3 text-sm text-stone-900 outline-none transition placeholder:text-neutral-400 focus:border-neutral-500 focus:ring-2 focus:ring-neutral-200">{{ old('form_modal') === 'tambah-penghuni' ? old('alamat') : '' }}</textarea>
+                                @error('alamat')<p class="mt-1 text-xs text-red-600">{{ $message }}</p>@enderror
+                            </div>
+                            <div>
+                                <label for="tambah_user_id" class="mb-1.5 block text-xs font-medium text-stone-800">Hubungkan Akun <span class="font-normal text-neutral-500">(opsional)</span></label>
+                                <select id="tambah_user_id" name="user_id" class="h-11 w-full rounded-full border border-neutral-300 bg-white px-5 text-sm text-stone-800 outline-none transition focus:border-neutral-500 focus:ring-2 focus:ring-neutral-200">
+                                    <option value="">Belum dihubungkan</option>
+                                    @foreach($akunTersedia as $akun)
+                                        <option value="{{ $akun->id }}" @selected(old('form_modal') === 'tambah-penghuni' && old('user_id') == $akun->id)>{{ $akun->nama }} ({{ $akun->email }})</option>
+                                    @endforeach
+                                </select>
+                                @error('user_id')<p class="mt-1 text-xs text-red-600">{{ $message }}</p>@enderror
+                            </div>
+                        </div>
+
+                        <div class="pb-1 pt-1">
+                            <label for="tambah_foto_ktp" class="mb-2 block text-center text-sm font-semibold text-stone-900">Upload Foto KTP</label>
+                            <input x-ref="ktpFile" id="tambah_foto_ktp" type="file" name="foto_ktp" accept=".jpg,.jpeg,.png" class="sr-only" @change="previewFile($event)">
+                            @error('foto_ktp')<p class="mb-2 text-center text-xs text-red-600">{{ $message }}</p>@enderror
+
+                            <div
+                                role="button"
+                                tabindex="0"
+                                aria-label="Pilih atau ganti foto KTP"
+                                @click="$refs.ktpFile.click()"
+                                @keydown.enter.prevent="$refs.ktpFile.click()"
+                                @keydown.space.prevent="$refs.ktpFile.click()"
+                                class="relative flex h-40 cursor-pointer flex-col items-center justify-center overflow-hidden rounded-2xl border border-neutral-200 bg-[#F7F7F7] px-4 text-center transition hover:border-neutral-300 focus:outline-none focus:ring-2 focus:ring-neutral-300 sm:h-44"
+                            >
+                                <template x-if="previewUrl">
+                                    <img :src="previewUrl" :alt="'Preview ' + previewName" class="absolute inset-0 h-full w-full object-contain p-3">
+                                </template>
+                                <div class="relative z-10 rounded-lg bg-white/85 px-3 py-1.5" :class="previewUrl ? 'mt-auto mb-2' : ''">
+                                    <p class="text-xs font-semibold text-stone-900" x-text="previewName || 'Foto KTP'"></p>
+                                </div>
+                                <a
+                                    x-show="previewUrl"
+                                    x-cloak
+                                    :href="previewUrl"
+                                    :download="previewName"
+                                    target="_blank"
+                                    rel="noopener"
+                                    @click.stop
+                                    @keydown.stop
+                                    class="relative z-10 rounded bg-white/90 px-2 py-1 text-xs text-stone-900 underline underline-offset-2 hover:text-neutral-600"
+                                >Lihat ukuran penuh</a>
+                                <p x-show="!previewUrl" class="relative z-10 mt-1 text-xs text-neutral-500">Klik untuk memilih foto · JPG/PNG, maks. 2 MB</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <footer class="flex shrink-0 justify-end gap-3 border-t border-neutral-200 bg-white px-5 py-4 sm:px-6">
+                        <button type="button" @click="close()" class="inline-flex h-10 cursor-pointer items-center justify-center rounded-full border border-neutral-300 bg-white px-5 text-sm font-medium text-stone-800 shadow-sm transition hover:bg-neutral-50">
+                            Batalkan
+                        </button>
+                        <button type="submit" class="btn-aisya-dark inline-flex h-10 cursor-pointer items-center justify-center rounded-full border border-black/20 px-6 text-sm font-medium text-white shadow-md transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-neutral-400 focus:ring-offset-2">
+                            Tambah
+                        </button>
+                    </footer>
+                </form>
+            </section>
+        </div>
+    @endpush
 @endsection
