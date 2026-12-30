@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\KamarController;
+use App\Http\Controllers\KelasKamarController;
 use App\Http\Controllers\PenghuniController;
 use App\Http\Controllers\PenyewaanController;
 use App\Http\Controllers\TagihanController;
@@ -36,7 +38,13 @@ Route::middleware(['auth', RequireKosRole::class.':admin'])->group(function (): 
     Route::delete('tagihan/{tagihan}', [TagihanController::class, 'destroy'])->name('tagihan.destroy');
 
     // Kamar dan Kelas (UC-03)
-    Route::view('/admin/kamar', 'admin.kamar.index')->name('admin.kamar.index');
+    Route::get('/admin/kamar', [KamarController::class, 'index'])->name('admin.kamar.index');
+    Route::post('/admin/kamar', [KamarController::class, 'store'])->name('admin.kamar.store');
+    Route::put('/admin/kamar/{kamar}', [KamarController::class, 'update'])->name('admin.kamar.update');
+    Route::patch('/admin/kamar/{kamar}/toggle-aktif', [KamarController::class, 'toggleAktif'])->name('admin.kamar.toggle-aktif');
+
+    Route::post('/admin/kelas-kamar', [KelasKamarController::class, 'store'])->name('admin.kelas-kamar.store');
+    Route::put('/admin/kelas-kamar/{kelasKamar}', [KelasKamarController::class, 'update'])->name('admin.kelas-kamar.update');
 });
 
 // Laporan khusus Pemilik (UC-12 / FR-21)
