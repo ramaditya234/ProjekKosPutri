@@ -42,10 +42,10 @@
         </button>
     </div>
 
-    {{-- Menu Utama (Admin 6 menu, Pemilik 3 menu) --}}
+    {{-- Menu Utama (Admin 6 menu, Pemilik 2 menu) --}}
     <nav class="flex-1 space-y-1.5 overflow-y-auto px-4 py-5">
         {{-- Bersama: Admin & Pemilik --}}
-        <x-sidebar-link routeName="dashboard" :active="request()->routeIs('dashboard', 'kos.admin', 'kos.pemilik')" label="Dashboard">
+        <x-sidebar-link routeName="dashboard" :active="request()->routeIs('dashboard', 'kos.admin', 'kos.pemilik', 'pemilik.dashboard')" label="Dashboard">
             <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
             </svg>
@@ -64,17 +64,13 @@
                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
                 </svg>
             </x-sidebar-link>
-        @endif
 
-        {{-- Bersama: Admin & Pemilik (baca saja untuk Pemilik) --}}
-        <x-sidebar-link routeName="penyewaan.index" :active="request()->routeIs('penyewaan.*')" label="Penyewaan">
-            <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-            </svg>
-        </x-sidebar-link>
+            <x-sidebar-link routeName="penyewaan.index" :active="request()->routeIs('penyewaan.*')" label="Penyewaan">
+                <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+            </x-sidebar-link>
 
-        {{-- Khusus Admin --}}
-        @if($isAdmin)
             <x-sidebar-link routeName="tagihan.index" :active="request()->routeIs('tagihan.*')" label="Tagihan">
                 <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
@@ -90,7 +86,7 @@
 
         {{-- Khusus Pemilik --}}
         @if($isPemilik)
-            <x-sidebar-link routeName="admin.laporan.index" :active="request()->routeIs('admin.laporan.*')" label="Laporan">
+            <x-sidebar-link routeName="pemilik.laporan.index" :active="request()->routeIs('pemilik.laporan.*')" label="Laporan">
                 <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
                 </svg>

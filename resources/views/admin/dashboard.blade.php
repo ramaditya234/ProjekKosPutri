@@ -56,9 +56,8 @@
         $pembayaranUrl = \Illuminate\Support\Facades\Route::has('verifikasi.index')
             ? route('verifikasi.index')
             : '#';
-        $laporanUrl = \Illuminate\Support\Facades\Route::has('admin.laporan.index')
-            ? route('admin.laporan.index')
-            : '#';
+        $penerimaanUrl = $pembayaranUrl;
+        $penerimaanLabel = 'Lihat pembayaran';
         $tagihanUrl = \Illuminate\Support\Facades\Route::has('tagihan.index')
             ? route('tagihan.index')
             : '#';
@@ -196,11 +195,11 @@
                 </div>
 
                 <a
-                    href="{{ $laporanUrl }}"
-                    @if($laporanUrl === '#') title="Route admin.laporan.index belum dibuat" @endif
+                    href="{{ $penerimaanUrl }}"
+                    @if($penerimaanUrl === '#') title="Route tujuan belum dibuat" @endif
                     class="btn-aisya-dark mt-5 inline-flex h-11 w-full items-center justify-center rounded-full border border-black/60 px-5 text-sm font-medium text-white transition hover:opacity-90"
                 >
-                    Lihat laporan keuangan
+                    {{ $penerimaanLabel }}
                 </a>
             </section>
 
