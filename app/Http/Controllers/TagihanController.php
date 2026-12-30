@@ -223,8 +223,21 @@ class TagihanController extends Controller
     public function kirimWhatsapp(Tagihan $tagihan)
     {
         $tagihan->load(['penyewaan.kamar', 'penyewaan.penghuni', 'pembayaran']);
-        $penghuni = $tagihan->penyewaan->penghuni ?? null;
-        $kamar = $tagihan->penyewaan->kamar ?? null;
+
+        $statusFondasi = $this->statusEfektif($tagihan, now('Asia/Jakarta')->toDateString());
+
+        if (! in_array($statusFondasi, ['belum_bayar', 'terlambat'], true)) {
+            $pesanPenolakan = match ($statusFondasi) {
+                'lunas' => 'Pengingat WhatsApp tidak dapat dikirim karena tagihan ini sudah berstatus lunas.',
+                'menunggu_verifikasi' => 'Pengingat WhatsApp tidak dapat dikirim karena pembayaran tagihan ini sedang menunggu verifikasi Admin.',
+                default => 'Pengingat WhatsApp hanya dapat dikirim untuk tagihan berstatus belum bayar atau menunggak.',
+            };
+
+            return back()->withErrors(['wa' => $pesanPenolakan]);
+        }
+
+        $penghuni = $tagihan->penyewaan?->penghuni;
+        $kamar = $tagihan->penyewaan?->kamar;
 
         if (! $penghuni || ! $penghuni->kontak) {
             return back()->withErrors(['wa' => 'Nomor kontak WhatsApp penghuni tidak ditemukan.']);
@@ -238,31 +251,24 @@ class TagihanController extends Controller
             $nomor = '62'.substr($nomor, 1);
         }
 
-        $statusEfektif = $this->statusEfektif($tagihan, now('Asia/Jakarta')->toDateString());
-
         $periodeLabel = Carbon::parse($tagihan->periode_mulai)->format('M Y');
         $jatuhTempo = Carbon::parse($tagihan->jatuh_tempo)->format('d M Y');
         $nominal = number_format((int) ($tagihan->nominal ?? 0), 0, ',', '.');
         $kamarKode = $kamar?->kode ?? '-';
-        $statusLabel = match ($statusEfektif) {
-            'terlambat' => 'MENUNGGAK',
-            'menunggu_verifikasi' => 'MENUNGGU VERIFIKASI',
-            'lunas' => 'LUNAS',
-            default => 'BELUM BAYAR',
-        };
+        $statusLabel = $statusFondasi === 'terlambat' ? 'MENUNGGAK' : 'BELUM BAYAR';
+        $kalimatPenutup = $statusFondasi === 'terlambat'
+            ? 'Tagihan ini telah melewati tanggal jatuh tempo. Mohon segera melunasi pembayaran dan mengunggah bukti transfer melalui sistem. Terima kasih.'
+            : 'Mohon melakukan pembayaran sebelum tanggal jatuh tempo dan mengunggah bukti transfer melalui sistem. Terima kasih.';
 
         $pesan = "Halo *{$penghuni->nama}*,\n"
             ."Pengingat tagihan Kos Putri:\n"
+            ."• Invoice: {$tagihan->nomor_invoice}\n"
             ."• Kamar: {$kamarKode}\n"
             ."• Periode: {$periodeLabel}\n"
             ."• Nominal: Rp {$nominal}\n"
             ."• Jatuh Tempo: {$jatuhTempo}\n"
             ."• Status: *{$statusLabel}*\n\n"
-            .match ($statusEfektif) {
-                'lunas' => 'Tagihan ini sudah tercatat lunas. Terima kasih.',
-                'menunggu_verifikasi' => 'Pembayaran Anda sedang menunggu verifikasi Admin. Terima kasih.',
-                default => 'Mohon segera melakukan pembayaran. Terima kasih.',
-            };
+            .$kalimatPenutup;
 
         return redirect()->away('https://wa.me/'.$nomor.'?text='.urlencode($pesan));
     }
