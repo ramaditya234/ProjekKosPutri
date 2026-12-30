@@ -4,6 +4,12 @@
 
 @section('content')
     @php
+        $jumlahKamarNonaktif = max(0, (int) $totalKamar - (int) $jumlahKamarTersedia - (int) $jumlahKamarTerisi);
+
+        $deskripsiTotalKamar = $jumlahKamarNonaktif > 0
+            ? "Seluruh kamar terdaftar ({$jumlahKamarNonaktif} nonaktif)"
+            : 'Seluruh kamar terdaftar';
+
         $deskripsiKelas = $totalKelas > 0
             ? "{$jumlahKelasNonAc} Non-AC dan {$jumlahKelasAc} AC"
             : 'Belum ada kelas terdaftar';
@@ -12,7 +18,7 @@
             [
                 'label' => 'TOTAL KAMAR',
                 'nilai' => $totalKamar,
-                'deskripsi' => 'Seluruh kamar terdaftar',
+                'deskripsi' => $deskripsiTotalKamar,
             ],
             [
                 'label' => 'KELAS KAMAR',
@@ -30,6 +36,9 @@
                 'deskripsi' => 'Kamar sedang ditempati',
             ],
         ];
+
+        $bisaTambahKelas = \Illuminate\Support\Facades\Route::has('admin.kelas-kamar.store');
+        $bisaEditKelas = \Illuminate\Support\Facades\Route::has('admin.kelas-kamar.update');
     @endphp
 
     <div class="space-y-6">
@@ -68,16 +77,18 @@
                     </p>
                 </div>
 
-                <button
-                    type="button"
-                    @click="$dispatch('open-tambah-kelas')"
-                    class="inline-flex h-9 shrink-0 cursor-pointer items-center justify-center gap-1.5 self-start rounded-full border border-neutral-300 bg-white px-4 text-sm font-medium text-stone-800 shadow-xs transition hover:bg-neutral-50 sm:self-auto"
-                >
-                    <svg class="h-4 w-4" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-                        <path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
-                    </svg>
-                    Tambah Kelas
-                </button>
+                @if($bisaTambahKelas)
+                    <button
+                        type="button"
+                        @click="$dispatch('open-tambah-kelas')"
+                        class="inline-flex h-9 shrink-0 cursor-pointer items-center justify-center gap-1.5 self-start rounded-full border border-neutral-300 bg-white px-4 text-sm font-medium text-stone-800 shadow-xs transition hover:bg-neutral-50 sm:self-auto"
+                    >
+                        <svg class="h-4 w-4" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                            <path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+                        </svg>
+                        Tambah Kelas
+                    </button>
+                @endif
             </div>
 
             @if($kelasKamar->isEmpty())
@@ -99,7 +110,7 @@
                             $warnaProgress = match (true) {
                                 $totalUnitKelas === 0 => 'bg-neutral-300',
                                 $persenRaw >= 75 => 'bg-lime-500',
-                                $persenRaw > 50 => 'bg-amber-300',
+                                $persenRaw > 50 => 'bg-amber-400',
                                 default => 'bg-red-600',
                             };
 
@@ -122,25 +133,12 @@
                                 }
                             };
 
-                            foreach ($rawFasilitasKelas as $fasItem) {
-                                $normal = match (mb_strtolower($fasItem)) {
-                                    'kamar mandi dalam', 'km dalam' => 'KM dalam',
-                                    'isian' => 'Isian',
-                                    'ac' => 'AC',
-                                    'non-ac', 'non ac' => 'Non-AC',
-                                    default => $fasItem,
-                                };
-                                $tambahChip($normal);
-                            }
-
                             if (! empty($itemKelas->ukuran)) {
-                                $tambahChip(preg_replace('/\s*[xX]\s*/', ' × ', trim($itemKelas->ukuran)) ?? trim($itemKelas->ukuran));
+                                $tambahChip((string) $itemKelas->ukuran);
                             }
 
-                            if (stripos($itemKelas->nama, 'non-ac') !== false || stripos($itemKelas->nama, 'non ac') !== false) {
-                                $tambahChip('Non-AC');
-                            } elseif (preg_match('/\bac\b/i', $itemKelas->nama) === 1) {
-                                $tambahChip('AC');
+                            foreach ($rawFasilitasKelas as $fasItem) {
+                                $tambahChip($fasItem);
                             }
                         @endphp
 
@@ -158,42 +156,44 @@
                                         @endif
                                     </div>
 
-                                    <button
-                                        type="button"
-                                        aria-label="Edit kelas {{ $itemKelas->nama }}"
-                                        title="Edit kelas {{ $itemKelas->nama }}"
-                                        data-id="{{ $itemKelas->id }}"
-                                        data-update-url="{{ route('admin.kelas-kamar.update', $itemKelas) }}"
-                                        data-nama="{{ $itemKelas->nama }}"
-                                        data-ukuran="{{ $itemKelas->ukuran ?? '' }}"
-                                        data-harga="{{ (int) round((float) $itemKelas->harga_kamar) }}"
-                                        data-fasilitas="{{ $itemKelas->fasilitas_umum ?? '' }}"
-                                        data-aktif="{{ $itemKelas->aktif ? '1' : '0' }}"
-                                        data-ada-sewa-aktif="{{ $terisiKelas > 0 ? '1' : '0' }}"
-                                        @click="$dispatch('open-edit-kelas', {
-                                            id: Number($el.dataset.id),
-                                            update_url: $el.dataset.updateUrl,
-                                            nama: $el.dataset.nama,
-                                            ukuran: $el.dataset.ukuran,
-                                            harga_kamar: $el.dataset.harga,
-                                            fasilitas_umum: $el.dataset.fasilitas,
-                                            aktif: $el.dataset.aktif,
-                                            ada_sewa_aktif: $el.dataset.adaSewaAktif === '1',
-                                        })"
-                                        class="btn-aisya-dark flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-white transition hover:opacity-90"
-                                    >
-                                        <svg class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-                                            <path d="m13.5 3.8 2.7 2.7a1.3 1.3 0 0 1 0 1.8l-8.4 8.4-3.7.9.9-3.7 8.4-8.4a1.3 1.3 0 0 1 1.8 0Z"
-                                                stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
-                                        </svg>
-                                    </button>
+                                    @if($bisaEditKelas)
+                                        <button
+                                            type="button"
+                                            aria-label="Edit kelas {{ $itemKelas->nama }}"
+                                            title="Edit kelas {{ $itemKelas->nama }}"
+                                            data-id="{{ $itemKelas->id }}"
+                                            data-update-url="{{ route('admin.kelas-kamar.update', $itemKelas) }}"
+                                            data-nama="{{ $itemKelas->nama }}"
+                                            data-ukuran="{{ $itemKelas->ukuran ?? '' }}"
+                                            data-harga="{{ (int) round((float) $itemKelas->harga_kamar) }}"
+                                            data-fasilitas="{{ $itemKelas->fasilitas_umum ?? '' }}"
+                                            data-aktif="{{ $itemKelas->aktif ? '1' : '0' }}"
+                                            data-ada-sewa-aktif="{{ $terisiKelas > 0 ? '1' : '0' }}"
+                                            @click="$dispatch('open-edit-kelas', {
+                                                id: Number($el.dataset.id),
+                                                update_url: $el.dataset.updateUrl,
+                                                nama: $el.dataset.nama,
+                                                ukuran: $el.dataset.ukuran,
+                                                harga_kamar: $el.dataset.harga,
+                                                fasilitas_umum: $el.dataset.fasilitas,
+                                                aktif: $el.dataset.aktif,
+                                                ada_sewa_aktif: $el.dataset.adaSewaAktif === '1',
+                                            })"
+                                            class="btn-aisya-dark flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-white transition hover:opacity-90"
+                                        >
+                                            <svg class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                                                <path d="m13.5 3.8 2.7 2.7a1.3 1.3 0 0 1 0 1.8l-8.4 8.4-3.7.9.9-3.7 8.4-8.4a1.3 1.3 0 0 1 1.8 0Z"
+                                                    stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                                            </svg>
+                                        </button>
+                                    @endif
                                 </div>
 
                                 <p class="mt-3 flex items-baseline gap-0.5">
                                     <span class="font-display text-2xl font-semibold text-stone-950">
                                         Rp{{ number_format($itemKelas->harga_kamar, 0, ',', '.') }}
                                     </span>
-                                    <span class="text-sm font-normal text-neutral-500">/bulan</span>
+                                    <span class="font-display text-lg font-normal text-black/60">/bulan</span>
                                 </p>
 
                                 <div class="mt-4">
@@ -203,9 +203,9 @@
                                             {{ $terisiKelas }}/{{ $totalUnitKelas }} Terisi ({{ $persenLabel }}%)
                                         </span>
                                     </div>
-                                    <div class="mt-2 h-2 w-full overflow-hidden rounded-full bg-neutral-200">
+                                    <div class="relative mt-2 h-2 w-full overflow-hidden rounded-full bg-neutral-200">
                                         <div
-                                            class="h-full rounded-full transition-all {{ $warnaProgress }}"
+                                            class="absolute inset-y-0 left-0 rounded-full transition-all {{ $warnaProgress }}"
                                             style="width: {{ min(100, max(0, $persenRaw)) }}%"
                                         ></div>
                                     </div>
@@ -240,8 +240,8 @@
                         <div class="relative w-full sm:w-64">
                             <label for="q" class="sr-only">Cari kode kamar atau fasilitas</label>
                             <svg class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-                                <circle cx="9" cy="9" r="5.8" stroke="currentColor" stroke-width="1.6" />
-                                <path d="m13.5 13.5 3.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                                <circle cx="8.7" cy="8.7" r="5.7" stroke="currentColor" stroke-width="1.5" />
+                                <path d="m13 13 4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
                             </svg>
                             <input
                                 id="q"
@@ -258,7 +258,7 @@
                             x-data="{ open: false, value: @js($status) }"
                             @click.outside="open = false"
                             @keydown.escape.window="if (open) { open = false; $refs.statusTrigger.focus() }"
-                            class="relative shrink-0"
+                            class="relative w-[132px] shrink-0"
                         >
                             <input type="hidden" name="status" :value="value">
                             <button
@@ -270,7 +270,8 @@
                                 :aria-expanded="open.toString()"
                                 @click="open = !open"
                                 @keydown.arrow-down.prevent="open = true; $nextTick(() => $refs.optionSemua.focus())"
-                                class="box-border inline-flex h-9 w-[124px] shrink-0 items-center justify-between gap-2.5 whitespace-nowrap rounded-full border border-neutral-400 bg-white py-1.5 pl-3.5 pr-3 text-left text-sm text-stone-800 outline-none transition focus:ring-2 focus:ring-neutral-200"
+                                @keydown.arrow-up.prevent="open = true; $nextTick(() => $refs.optionNonaktif.focus())"
+                                class="box-border flex h-9 w-full items-center justify-between gap-2 whitespace-nowrap rounded-full border border-neutral-400 bg-white py-1.5 pl-3.5 pr-3 text-left text-sm font-normal text-stone-800 outline-none transition focus:ring-2 focus:ring-neutral-200"
                             >
                                 <span
                                     x-text="({ semua: 'Semua', tersedia: 'Tersedia', tersewa: 'Tersewa', nonaktif: 'Nonaktif' })[value]"
@@ -303,6 +304,8 @@
                                         type="button"
                                         role="option"
                                         :aria-selected="value === 'semua'"
+                                        @keydown.arrow-down.prevent="$refs.optionTersedia.focus()"
+                                        @keydown.arrow-up.prevent="$refs.optionNonaktif.focus()"
                                         @click="value = 'semua'; open = false; $nextTick(() => $el.closest('form').requestSubmit())"
                                         :class="value === 'semua' ? 'bg-neutral-200 font-semibold' : ''"
                                         class="w-full cursor-pointer rounded-lg px-3 py-2 text-left text-sm text-black outline-none transition hover:bg-black hover:text-white focus:bg-black focus:text-white"
@@ -312,9 +315,12 @@
                                 </li>
                                 <li role="presentation">
                                     <button
+                                        x-ref="optionTersedia"
                                         type="button"
                                         role="option"
                                         :aria-selected="value === 'tersedia'"
+                                        @keydown.arrow-down.prevent="$refs.optionTersewa.focus()"
+                                        @keydown.arrow-up.prevent="$refs.optionSemua.focus()"
                                         @click="value = 'tersedia'; open = false; $nextTick(() => $el.closest('form').requestSubmit())"
                                         :class="value === 'tersedia' ? 'bg-neutral-200 font-semibold' : ''"
                                         class="w-full cursor-pointer rounded-lg px-3 py-2 text-left text-sm text-black outline-none transition hover:bg-black hover:text-white focus:bg-black focus:text-white"
@@ -324,9 +330,12 @@
                                 </li>
                                 <li role="presentation">
                                     <button
+                                        x-ref="optionTersewa"
                                         type="button"
                                         role="option"
                                         :aria-selected="value === 'tersewa'"
+                                        @keydown.arrow-down.prevent="$refs.optionNonaktif.focus()"
+                                        @keydown.arrow-up.prevent="$refs.optionTersedia.focus()"
                                         @click="value = 'tersewa'; open = false; $nextTick(() => $el.closest('form').requestSubmit())"
                                         :class="value === 'tersewa' ? 'bg-neutral-200 font-semibold' : ''"
                                         class="w-full cursor-pointer rounded-lg px-3 py-2 text-left text-sm text-black outline-none transition hover:bg-black hover:text-white focus:bg-black focus:text-white"
@@ -336,9 +345,12 @@
                                 </li>
                                 <li role="presentation">
                                     <button
+                                        x-ref="optionNonaktif"
                                         type="button"
                                         role="option"
                                         :aria-selected="value === 'nonaktif'"
+                                        @keydown.arrow-down.prevent="$refs.optionSemua.focus()"
+                                        @keydown.arrow-up.prevent="$refs.optionTersewa.focus()"
                                         @click="value = 'nonaktif'; open = false; $nextTick(() => $el.closest('form').requestSubmit())"
                                         :class="value === 'nonaktif' ? 'bg-neutral-200 font-semibold' : ''"
                                         class="w-full cursor-pointer rounded-lg px-3 py-2 text-left text-sm text-black outline-none transition hover:bg-black hover:text-white focus:bg-black focus:text-white"
@@ -383,18 +395,6 @@
                                 $statusKetersediaan = $unit->status_ketersediaan;
                                 $sedangDisewa = (bool) $unit->penyewaan_aktif_exists;
 
-                                $labelStatus = match ($statusKetersediaan) {
-                                    'terisi' => 'TERSEWA',
-                                    'nonaktif' => 'NONAKTIF',
-                                    default => 'TERSEDIA',
-                                };
-
-                                $kelasStatus = match ($statusKetersediaan) {
-                                    'terisi' => 'bg-rose-100 text-rose-800',
-                                    'nonaktif' => 'bg-neutral-200 text-neutral-600',
-                                    default => 'bg-emerald-100 text-emerald-800',
-                                };
-
                                 $listFasilitas = array_values(array_filter(array_map(
                                     'trim',
                                     preg_split('/[\r\n,;]+/', (string) ($unit->fasilitas ?? '')) ?: []
@@ -420,9 +420,13 @@
                                     </p>
                                 </td>
                                 <td class="px-2.5 py-3.5 align-middle whitespace-nowrap">
-                                    <span class="inline-flex rounded-full px-2.5 py-1 text-xs font-bold {{ $kelasStatus }}">
-                                        {{ $labelStatus }}
-                                    </span>
+                                    @if($statusKetersediaan === 'terisi')
+                                        <span class="inline-flex items-center rounded-full bg-rose-100 px-2.5 py-1 text-xs font-bold tracking-wide whitespace-nowrap text-rose-800">
+                                            TERSEWA
+                                        </span>
+                                    @else
+                                        <x-status-badge :status="$statusKetersediaan" />
+                                    @endif
                                 </td>
                                 <td class="px-2.5 py-3.5 text-right align-middle">
                                     <div class="flex items-center justify-end gap-1.5">
@@ -473,25 +477,25 @@
                                                 </svg>
                                             </button>
                                         @else
-                                            <form
-                                                action="{{ route('admin.kamar.toggle-aktif', $unit) }}"
-                                                method="POST"
-                                                onsubmit="return confirm('{{ $unit->aktif ? "Nonaktifkan sementara kamar {$unit->kode}?" : "Aktifkan kembali kamar {$unit->kode}?" }}')"
+                                            <button
+                                                type="button"
+                                                aria-label="{{ $unit->aktif ? 'Nonaktifkan kamar '.$unit->kode : 'Aktifkan kamar '.$unit->kode }}"
+                                                title="{{ $unit->aktif ? 'Nonaktifkan sementara kamar '.$unit->kode : 'Aktifkan kembali kamar '.$unit->kode }}"
+                                                data-url="{{ route('admin.kamar.toggle-aktif', $unit) }}"
+                                                data-kode="{{ $unit->kode }}"
+                                                data-aktif="{{ $unit->aktif ? '1' : '0' }}"
+                                                @click="$dispatch('open-toggle-kamar', {
+                                                    url: $el.dataset.url,
+                                                    kode: $el.dataset.kode,
+                                                    aktif: $el.dataset.aktif === '1',
+                                                })"
+                                                class="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-white shadow-sm transition {{ $unit->aktif ? 'bg-neutral-500 hover:bg-red-600' : 'bg-emerald-600 hover:bg-emerald-700' }}"
                                             >
-                                                @csrf
-                                                @method('PATCH')
-                                                <button
-                                                    type="submit"
-                                                    aria-label="{{ $unit->aktif ? 'Nonaktifkan kamar '.$unit->kode : 'Aktifkan kamar '.$unit->kode }}"
-                                                    title="{{ $unit->aktif ? 'Nonaktifkan sementara kamar '.$unit->kode : 'Aktifkan kembali kamar '.$unit->kode }}"
-                                                    class="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-white shadow-sm transition {{ $unit->aktif ? 'bg-neutral-500 hover:bg-red-600' : 'bg-emerald-600 hover:bg-emerald-700' }}"
-                                                >
-                                                    <svg class="h-4 w-4" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-                                                        <path d="M10 3.5v5.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
-                                                        <path d="M6.2 5.8a5.8 5.8 0 1 0 7.6 0" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
-                                                    </svg>
-                                                </button>
-                                            </form>
+                                                <svg class="h-4 w-4" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                                                    <path d="M10 3.5v5.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+                                                    <path d="M6.2 5.8a5.8 5.8 0 1 0 7.6 0" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+                                                </svg>
+                                            </button>
                                         @endif
                                     </div>
                                 </td>
@@ -595,6 +599,16 @@
                     <input type="hidden" name="form_modal" value="tambah-kamar">
 
                     <div class="min-h-0 flex-1 space-y-4 overflow-y-auto px-5 py-4 sm:px-6">
+                        @if($bukaModalTambahKamar && $errors->any())
+                            <div role="alert" class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+                                <ul class="list-inside list-disc space-y-1">
+                                    @foreach($errors->all() as $error)
+                                        <li>{{ $error }}</li>
+                                    @endforeach
+                                </ul>
+                            </div>
+                        @endif
+
                         @if($belumAdaKelas)
                             <div role="alert" class="rounded-xl border border-amber-200 bg-amber-50 p-3.5 text-xs leading-relaxed text-amber-800">
                                 <p class="font-semibold">Belum ada kelas kamar</p>
@@ -808,6 +822,16 @@
                     <input type="hidden" name="edit_kamar_id" :value="editKamar.id">
 
                     <div class="min-h-0 flex-1 space-y-4 overflow-y-auto px-5 py-4 sm:px-6">
+                        @if($bukaModalEditKamar && $errors->any())
+                            <div role="alert" class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+                                <ul class="list-inside list-disc space-y-1">
+                                    @foreach($errors->all() as $error)
+                                        <li>{{ $error }}</li>
+                                    @endforeach
+                                </ul>
+                            </div>
+                        @endif
+
                         <div x-show="editKamar.sedang_disewa" x-cloak role="status" class="rounded-xl border border-sky-200 bg-sky-50 p-3.5 text-xs leading-relaxed text-sky-900">
                             Kamar ini sedang ditempati penyewaan aktif. Status kamar tetap aktif sampai masa sewa diselesaikan.
                         </div>
@@ -949,205 +973,418 @@
         </div>
 
         {{-- 3. Modal Tambah Kelas Kamar --}}
-        @php
-            $bukaModalTambahKelas = session('open_modal') === 'tambah-kelas'
-                || ($errors->any() && old('form_modal') === 'tambah-kelas');
-        @endphp
-        <div
-            x-data="{
-                show: @js($bukaModalTambahKelas),
-                close() {
-                    this.show = false;
-                },
-            }"
-            x-init="
-                $watch('show', value => document.body.classList.toggle('overflow-hidden', value));
-                if (show) { document.body.classList.add('overflow-hidden'); }
-            "
-            x-on:open-tambah-kelas.window="show = true"
-            x-on:keydown.escape.window="if (show) close()"
-            x-cloak
-            x-show="show"
-            x-transition.opacity
-            @click.self="close()"
-            class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-3 sm:p-6"
-        >
-            <section
-                role="dialog"
-                aria-modal="true"
-                aria-labelledby="tambah-kelas-title"
-                class="flex max-h-[90vh] w-full max-w-[560px] flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-2xl"
+        @if($bisaTambahKelas)
+            @php
+                $bukaModalTambahKelas = session('open_modal') === 'tambah-kelas'
+                    || ($errors->any() && old('form_modal') === 'tambah-kelas');
+            @endphp
+            <div
+                x-data="{
+                    show: @js($bukaModalTambahKelas),
+                    close() {
+                        this.show = false;
+                    },
+                }"
+                x-init="
+                    $watch('show', value => document.body.classList.toggle('overflow-hidden', value));
+                    if (show) { document.body.classList.add('overflow-hidden'); }
+                "
+                x-on:open-tambah-kelas.window="show = true"
+                x-on:keydown.escape.window="if (show) close()"
+                x-cloak
+                x-show="show"
+                x-transition.opacity
+                @click.self="close()"
+                class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-3 sm:p-6"
             >
-                <header class="flex shrink-0 items-start justify-between gap-4 border-b border-neutral-200 bg-white px-5 py-4 sm:px-6">
-                    <div>
-                        <h2 id="tambah-kelas-title" class="font-display text-lg font-semibold text-stone-950">Tambah Kelas Kamar</h2>
-                        <p class="mt-0.5 text-xs text-neutral-500">Buat tipe kelas kamar baru beserta harga acuan dan spesifikasi umum.</p>
-                    </div>
-                    <button
-                        type="button"
-                        @click="close()"
-                        aria-label="Tutup modal tambah kelas kamar"
-                        class="-mr-1 -mt-1 inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-xl leading-none text-neutral-600 transition hover:bg-neutral-100 hover:text-black focus:outline-none focus:ring-2 focus:ring-neutral-300"
-                    >
-                        <span aria-hidden="true">&times;</span>
-                    </button>
-                </header>
-
-                <form action="{{ route('admin.kelas-kamar.store') }}" method="POST" class="flex min-h-0 flex-1 flex-col">
-                    @csrf
-                    <input type="hidden" name="form_modal" value="tambah-kelas">
-
-                    <div class="min-h-0 flex-1 space-y-4 overflow-y-auto px-5 py-4 sm:px-6">
+                <section
+                    role="dialog"
+                    aria-modal="true"
+                    aria-labelledby="tambah-kelas-title"
+                    class="flex max-h-[90vh] w-full max-w-[560px] flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-2xl"
+                >
+                    <header class="flex shrink-0 items-start justify-between gap-4 border-b border-neutral-200 bg-white px-5 py-4 sm:px-6">
                         <div>
-                            <label for="tambah_nama_kelas" class="mb-1.5 block text-xs font-semibold text-stone-800">
-                                Nama Kelas <span class="text-red-600">*</span>
-                            </label>
-                            <input
-                                id="tambah_nama_kelas"
-                                name="nama"
-                                type="text"
-                                maxlength="80"
-                                required
-                                value="{{ old('form_modal') === 'tambah-kelas' ? old('nama') : '' }}"
-                                placeholder="Contoh: Non-AC 14 m² atau AC 3 x 3"
-                                class="h-11 w-full rounded-full border border-neutral-300 bg-white px-4 text-sm outline-none transition placeholder:text-neutral-400 focus:border-stone-700 focus:ring-2 focus:ring-stone-200"
-                            >
-                            @if($bukaModalTambahKelas)
-                                @error('nama')
-                                    <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
-                                @enderror
-                            @endif
+                            <h2 id="tambah-kelas-title" class="font-display text-lg font-semibold text-stone-950">Tambah Kelas Kamar</h2>
+                            <p class="mt-0.5 text-xs text-neutral-500">Buat tipe kelas kamar baru beserta harga acuan dan spesifikasi umum.</p>
                         </div>
-
-                        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                            <div>
-                                <label for="tambah_harga_kelas" class="mb-1.5 block text-xs font-semibold text-stone-800">
-                                    Harga Sewa / Bulan (Rp) <span class="text-red-600">*</span>
-                                </label>
-                                <input
-                                    id="tambah_harga_kelas"
-                                    name="harga_kamar"
-                                    type="number"
-                                    min="0"
-                                    step="1000"
-                                    required
-                                    value="{{ old('form_modal') === 'tambah-kelas' ? old('harga_kamar') : '' }}"
-                                    placeholder="Contoh: 800000"
-                                    class="h-11 w-full rounded-full border border-neutral-300 bg-white px-4 text-sm outline-none transition placeholder:text-neutral-400 focus:border-stone-700 focus:ring-2 focus:ring-stone-200"
-                                >
-                                @if($bukaModalTambahKelas)
-                                    @error('harga_kamar')
-                                        <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
-                                    @enderror
-                                @endif
-                            </div>
-
-                            <div>
-                                <label for="tambah_ukuran_kelas" class="mb-1.5 block text-xs font-semibold text-stone-800">
-                                    Ukuran Kamar <span class="font-normal text-neutral-400">(opsional)</span>
-                                </label>
-                                <input
-                                    id="tambah_ukuran_kelas"
-                                    name="ukuran"
-                                    type="text"
-                                    maxlength="30"
-                                    value="{{ old('form_modal') === 'tambah-kelas' ? old('ukuran') : '' }}"
-                                    placeholder="Contoh: 3,5 x 4 m"
-                                    class="h-11 w-full rounded-full border border-neutral-300 bg-white px-4 text-sm outline-none transition placeholder:text-neutral-400 focus:border-stone-700 focus:ring-2 focus:ring-stone-200"
-                                >
-                                @if($bukaModalTambahKelas)
-                                    @error('ukuran')
-                                        <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
-                                    @enderror
-                                @endif
-                            </div>
-                        </div>
-
-                        <div>
-                            <label for="tambah_status_kelas" class="mb-1.5 block text-xs font-semibold text-stone-800">
-                                Status Kelas
-                            </label>
-                            <select
-                                id="tambah_status_kelas"
-                                name="aktif"
-                                class="h-11 w-full rounded-full border border-neutral-300 bg-white px-4 text-sm outline-none transition focus:border-stone-700 focus:ring-2 focus:ring-stone-200"
-                            >
-                                <option value="1" @selected(old('form_modal') !== 'tambah-kelas' || (string) old('aktif', '1') === '1')>Aktif</option>
-                                <option value="0" @selected(old('form_modal') === 'tambah-kelas' && (string) old('aktif') === '0')>Nonaktif</option>
-                            </select>
-                            @if($bukaModalTambahKelas)
-                                @error('aktif')
-                                    <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
-                                @enderror
-                            @endif
-                        </div>
-
-                        <div>
-                            <label for="tambah_fasilitas_kelas" class="mb-1.5 block text-xs font-semibold text-stone-800">
-                                Fasilitas Umum Kelas <span class="font-normal text-neutral-400">(opsional)</span>
-                            </label>
-                            <textarea
-                                id="tambah_fasilitas_kelas"
-                                name="fasilitas_umum"
-                                rows="3"
-                                placeholder="Pisahkan dengan koma, contoh: Isian, KM dalam, AC"
-                                class="w-full rounded-2xl border border-neutral-300 bg-white px-4 py-3 text-sm outline-none transition placeholder:text-neutral-400 focus:border-stone-700 focus:ring-2 focus:ring-stone-200"
-                            >{{ old('form_modal') === 'tambah-kelas' ? old('fasilitas_umum') : '' }}</textarea>
-                            @if($bukaModalTambahKelas)
-                                @error('fasilitas_umum')
-                                    <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
-                                @enderror
-                            @endif
-                        </div>
-                    </div>
-
-                    <footer class="flex shrink-0 flex-col-reverse gap-2.5 border-t border-neutral-200 bg-white px-5 py-4 sm:flex-row sm:justify-end sm:px-6">
                         <button
                             type="button"
                             @click="close()"
-                            class="inline-flex h-10 cursor-pointer items-center justify-center rounded-full border border-neutral-300 px-5 text-sm font-medium text-stone-700 transition hover:bg-neutral-100"
+                            aria-label="Tutup modal tambah kelas kamar"
+                            class="-mr-1 -mt-1 inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-xl leading-none text-neutral-600 transition hover:bg-neutral-100 hover:text-black focus:outline-none focus:ring-2 focus:ring-neutral-300"
                         >
-                            Batalkan
+                            <span aria-hidden="true">&times;</span>
                         </button>
-                        <button
-                            type="submit"
-                            class="btn-aisya-dark inline-flex h-10 cursor-pointer items-center justify-center rounded-full border border-black/20 px-6 text-sm font-medium text-white transition hover:opacity-90"
-                        >
-                            Tambah Kelas
-                        </button>
-                    </footer>
-                </form>
-            </section>
-        </div>
+                    </header>
+
+                    <form action="{{ route('admin.kelas-kamar.store') }}" method="POST" class="flex min-h-0 flex-1 flex-col">
+                        @csrf
+                        <input type="hidden" name="form_modal" value="tambah-kelas">
+
+                        <div class="min-h-0 flex-1 space-y-4 overflow-y-auto px-5 py-4 sm:px-6">
+                            @if($bukaModalTambahKelas && $errors->any())
+                                <div role="alert" class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+                                    <ul class="list-inside list-disc space-y-1">
+                                        @foreach($errors->all() as $error)
+                                            <li>{{ $error }}</li>
+                                        @endforeach
+                                    </ul>
+                                </div>
+                            @endif
+
+                            <div>
+                                <label for="tambah_nama_kelas" class="mb-1.5 block text-xs font-semibold text-stone-800">
+                                    Nama Kelas <span class="text-red-600">*</span>
+                                </label>
+                                <input
+                                    id="tambah_nama_kelas"
+                                    name="nama"
+                                    type="text"
+                                    maxlength="80"
+                                    required
+                                    value="{{ old('form_modal') === 'tambah-kelas' ? old('nama') : '' }}"
+                                    placeholder="Contoh: Non-AC 14 m² atau AC 3 x 3"
+                                    class="h-11 w-full rounded-full border border-neutral-300 bg-white px-4 text-sm outline-none transition placeholder:text-neutral-400 focus:border-stone-700 focus:ring-2 focus:ring-stone-200"
+                                >
+                                @if($bukaModalTambahKelas)
+                                    @error('nama')
+                                        <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                                    @enderror
+                                @endif
+                            </div>
+
+                            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                                <div>
+                                    <label for="tambah_harga_kelas" class="mb-1.5 block text-xs font-semibold text-stone-800">
+                                        Harga Sewa / Bulan (Rp) <span class="text-red-600">*</span>
+                                    </label>
+                                    <input
+                                        id="tambah_harga_kelas"
+                                        name="harga_kamar"
+                                        type="number"
+                                        min="0"
+                                        step="1000"
+                                        required
+                                        value="{{ old('form_modal') === 'tambah-kelas' ? old('harga_kamar') : '' }}"
+                                        placeholder="Contoh: 800000"
+                                        class="h-11 w-full rounded-full border border-neutral-300 bg-white px-4 text-sm outline-none transition placeholder:text-neutral-400 focus:border-stone-700 focus:ring-2 focus:ring-stone-200"
+                                    >
+                                    @if($bukaModalTambahKelas)
+                                        @error('harga_kamar')
+                                            <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                                        @enderror
+                                    @endif
+                                </div>
+
+                                <div>
+                                    <label for="tambah_ukuran_kelas" class="mb-1.5 block text-xs font-semibold text-stone-800">
+                                        Ukuran Kamar <span class="font-normal text-neutral-400">(opsional)</span>
+                                    </label>
+                                    <input
+                                        id="tambah_ukuran_kelas"
+                                        name="ukuran"
+                                        type="text"
+                                        maxlength="30"
+                                        value="{{ old('form_modal') === 'tambah-kelas' ? old('ukuran') : '' }}"
+                                        placeholder="Contoh: 3,5 x 4 m"
+                                        class="h-11 w-full rounded-full border border-neutral-300 bg-white px-4 text-sm outline-none transition placeholder:text-neutral-400 focus:border-stone-700 focus:ring-2 focus:ring-stone-200"
+                                    >
+                                    @if($bukaModalTambahKelas)
+                                        @error('ukuran')
+                                            <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                                        @enderror
+                                    @endif
+                                </div>
+                            </div>
+
+                            <div>
+                                <label for="tambah_status_kelas" class="mb-1.5 block text-xs font-semibold text-stone-800">
+                                    Status Kelas
+                                </label>
+                                <select
+                                    id="tambah_status_kelas"
+                                    name="aktif"
+                                    class="h-11 w-full rounded-full border border-neutral-300 bg-white px-4 text-sm outline-none transition focus:border-stone-700 focus:ring-2 focus:ring-stone-200"
+                                >
+                                    <option value="1" @selected(old('form_modal') !== 'tambah-kelas' || (string) old('aktif', '1') === '1')>Aktif</option>
+                                    <option value="0" @selected(old('form_modal') === 'tambah-kelas' && (string) old('aktif') === '0')>Nonaktif</option>
+                                </select>
+                                @if($bukaModalTambahKelas)
+                                    @error('aktif')
+                                        <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                                    @enderror
+                                @endif
+                            </div>
+
+                            <div>
+                                <label for="tambah_fasilitas_kelas" class="mb-1.5 block text-xs font-semibold text-stone-800">
+                                    Fasilitas Umum Kelas <span class="font-normal text-neutral-400">(opsional)</span>
+                                </label>
+                                <textarea
+                                    id="tambah_fasilitas_kelas"
+                                    name="fasilitas_umum"
+                                    rows="3"
+                                    placeholder="Pisahkan dengan koma, contoh: Isian, KM dalam, AC"
+                                    class="w-full rounded-2xl border border-neutral-300 bg-white px-4 py-3 text-sm outline-none transition placeholder:text-neutral-400 focus:border-stone-700 focus:ring-2 focus:ring-stone-200"
+                                >{{ old('form_modal') === 'tambah-kelas' ? old('fasilitas_umum') : '' }}</textarea>
+                                @if($bukaModalTambahKelas)
+                                    @error('fasilitas_umum')
+                                        <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                                    @enderror
+                                @endif
+                            </div>
+                        </div>
+
+                        <footer class="flex shrink-0 flex-col-reverse gap-2.5 border-t border-neutral-200 bg-white px-5 py-4 sm:flex-row sm:justify-end sm:px-6">
+                            <button
+                                type="button"
+                                @click="close()"
+                                class="inline-flex h-10 cursor-pointer items-center justify-center rounded-full border border-neutral-300 px-5 text-sm font-medium text-stone-700 transition hover:bg-neutral-100"
+                            >
+                                Batalkan
+                            </button>
+                            <button
+                                type="submit"
+                                class="btn-aisya-dark inline-flex h-10 cursor-pointer items-center justify-center rounded-full border border-black/20 px-6 text-sm font-medium text-white transition hover:opacity-90"
+                            >
+                                Tambah Kelas
+                            </button>
+                        </footer>
+                    </form>
+                </section>
+            </div>
+        @endif
 
         {{-- 4. Modal Edit Kelas Kamar --}}
-        @php
-            $bukaModalEditKelas = session('open_modal') === 'edit-kelas'
-                || ($errors->any() && old('form_modal') === 'edit-kelas');
-            $editKelasInitial = $editKelasFallback ?? [
-                'id' => null,
-                'update_url' => '',
-                'nama' => '',
-                'ukuran' => '',
-                'harga_kamar' => '',
-                'fasilitas_umum' => '',
-                'aktif' => '1',
-                'ada_sewa_aktif' => false,
-            ];
-            if ($bukaModalEditKelas && old('form_modal') === 'edit-kelas') {
-                $editKelasInitial['nama'] = old('nama', $editKelasInitial['nama']);
-                $editKelasInitial['ukuran'] = old('ukuran', $editKelasInitial['ukuran']);
-                $editKelasInitial['harga_kamar'] = old('harga_kamar', $editKelasInitial['harga_kamar']);
-                $editKelasInitial['fasilitas_umum'] = old('fasilitas_umum', $editKelasInitial['fasilitas_umum']);
-                $editKelasInitial['aktif'] = (string) old('aktif', $editKelasInitial['aktif']);
-            }
-        @endphp
+        @if($bisaEditKelas)
+            @php
+                $bukaModalEditKelas = session('open_modal') === 'edit-kelas'
+                    || ($errors->any() && old('form_modal') === 'edit-kelas');
+                $editKelasInitial = $editKelasFallback ?? [
+                    'id' => null,
+                    'update_url' => '',
+                    'nama' => '',
+                    'ukuran' => '',
+                    'harga_kamar' => '',
+                    'fasilitas_umum' => '',
+                    'aktif' => '1',
+                    'ada_sewa_aktif' => false,
+                ];
+                if ($bukaModalEditKelas && old('form_modal') === 'edit-kelas') {
+                    $editKelasInitial['nama'] = old('nama', $editKelasInitial['nama']);
+                    $editKelasInitial['ukuran'] = old('ukuran', $editKelasInitial['ukuran']);
+                    $editKelasInitial['harga_kamar'] = old('harga_kamar', $editKelasInitial['harga_kamar']);
+                    $editKelasInitial['fasilitas_umum'] = old('fasilitas_umum', $editKelasInitial['fasilitas_umum']);
+                    $editKelasInitial['aktif'] = (string) old('aktif', $editKelasInitial['aktif']);
+                }
+            @endphp
+            <div
+                x-data="{
+                    show: @js($bukaModalEditKelas),
+                    editKelas: @js($editKelasInitial),
+                    openEdit(data) {
+                        this.editKelas = { ...data };
+                        this.show = true;
+                    },
+                    close() {
+                        this.show = false;
+                    },
+                }"
+                x-init="
+                    $watch('show', value => document.body.classList.toggle('overflow-hidden', value));
+                    if (show) { document.body.classList.add('overflow-hidden'); }
+                "
+                x-on:open-edit-kelas.window="openEdit($event.detail)"
+                x-on:keydown.escape.window="if (show) close()"
+                x-cloak
+                x-show="show"
+                x-transition.opacity
+                @click.self="close()"
+                class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-3 sm:p-6"
+            >
+                <section
+                    role="dialog"
+                    aria-modal="true"
+                    aria-labelledby="edit-kelas-title"
+                    class="flex max-h-[90vh] w-full max-w-[560px] flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-2xl"
+                >
+                    <header class="flex shrink-0 items-start justify-between gap-4 border-b border-neutral-200 bg-white px-5 py-4 sm:px-6">
+                        <div>
+                            <h2 id="edit-kelas-title" class="font-display text-lg font-semibold text-stone-950">Edit Kelas Kamar</h2>
+                            <p class="mt-0.5 text-xs text-neutral-500">Perbarui nama, harga sewa acuan, ukuran, dan fasilitas kelas kamar.</p>
+                        </div>
+                        <button
+                            type="button"
+                            @click="close()"
+                            aria-label="Tutup modal edit kelas kamar"
+                            class="-mr-1 -mt-1 inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-xl leading-none text-neutral-600 transition hover:bg-neutral-100 hover:text-black focus:outline-none focus:ring-2 focus:ring-neutral-300"
+                        >
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </header>
+
+                    <form :action="editKelas.update_url" method="POST" class="flex min-h-0 flex-1 flex-col">
+                        @csrf
+                        @method('PUT')
+                        <input type="hidden" name="form_modal" value="edit-kelas">
+                        <input type="hidden" name="edit_kelas_id" :value="editKelas.id">
+
+                        <div class="min-h-0 flex-1 space-y-4 overflow-y-auto px-5 py-4 sm:px-6">
+                            @if($bukaModalEditKelas && $errors->any())
+                                <div role="alert" class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+                                    <ul class="list-inside list-disc space-y-1">
+                                        @foreach($errors->all() as $error)
+                                            <li>{{ $error }}</li>
+                                        @endforeach
+                                    </ul>
+                                </div>
+                            @endif
+
+                            <div x-show="editKelas.ada_sewa_aktif" x-cloak role="status" class="rounded-xl border border-sky-200 bg-sky-50 p-3.5 text-xs leading-relaxed text-sky-900">
+                                Perubahan harga sewa hanya menjadi tarif acuan baru dan tidak mengubah nominal kontrak atau tagihan yang sudah berjalan.
+                            </div>
+
+                            <div>
+                                <label for="edit_nama_kelas" class="mb-1.5 block text-xs font-semibold text-stone-800">
+                                    Nama Kelas <span class="text-red-600">*</span>
+                                </label>
+                                <input
+                                    id="edit_nama_kelas"
+                                    name="nama"
+                                    type="text"
+                                    maxlength="80"
+                                    required
+                                    x-model="editKelas.nama"
+                                    class="h-11 w-full rounded-full border border-neutral-300 bg-white px-4 text-sm outline-none transition focus:border-stone-700 focus:ring-2 focus:ring-stone-200"
+                                >
+                                @if($bukaModalEditKelas)
+                                    @error('nama')
+                                        <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                                    @enderror
+                                @endif
+                            </div>
+
+                            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                                <div>
+                                    <label for="edit_harga_kelas" class="mb-1.5 block text-xs font-semibold text-stone-800">
+                                        Harga Sewa / Bulan (Rp) <span class="text-red-600">*</span>
+                                    </label>
+                                    <input
+                                        id="edit_harga_kelas"
+                                        name="harga_kamar"
+                                        type="number"
+                                        min="0"
+                                        step="1"
+                                        required
+                                        x-model="editKelas.harga_kamar"
+                                        class="h-11 w-full rounded-full border border-neutral-300 bg-white px-4 text-sm outline-none transition focus:border-stone-700 focus:ring-2 focus:ring-stone-200"
+                                    >
+                                    @if($bukaModalEditKelas)
+                                        @error('harga_kamar')
+                                            <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                                        @enderror
+                                    @endif
+                                </div>
+
+                                <div>
+                                    <label for="edit_ukuran_kelas" class="mb-1.5 block text-xs font-semibold text-stone-800">
+                                        Ukuran Kamar <span class="font-normal text-neutral-400">(opsional)</span>
+                                    </label>
+                                    <input
+                                        id="edit_ukuran_kelas"
+                                        name="ukuran"
+                                        type="text"
+                                        maxlength="30"
+                                        x-model="editKelas.ukuran"
+                                        placeholder="Contoh: 3,5 x 4 m"
+                                        class="h-11 w-full rounded-full border border-neutral-300 bg-white px-4 text-sm outline-none transition placeholder:text-neutral-400 focus:border-stone-700 focus:ring-2 focus:ring-stone-200"
+                                    >
+                                    @if($bukaModalEditKelas)
+                                        @error('ukuran')
+                                            <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                                        @enderror
+                                    @endif
+                                </div>
+                            </div>
+
+                            <div>
+                                <label for="edit_status_kelas" class="mb-1.5 block text-xs font-semibold text-stone-800">
+                                    Status Kelas
+                                </label>
+                                <template x-if="editKelas.ada_sewa_aktif">
+                                    <div>
+                                        <input type="hidden" name="aktif" value="1">
+                                        <div class="flex h-11 w-full items-center rounded-full border border-neutral-200 bg-neutral-100 px-4 text-sm text-neutral-600">
+                                            Aktif (Memiliki kamar sedang disewa)
+                                        </div>
+                                    </div>
+                                </template>
+                                <template x-if="!editKelas.ada_sewa_aktif">
+                                    <select
+                                        id="edit_status_kelas"
+                                        name="aktif"
+                                        x-model="editKelas.aktif"
+                                        class="h-11 w-full rounded-full border border-neutral-300 bg-white px-4 text-sm outline-none transition focus:border-stone-700 focus:ring-2 focus:ring-stone-200"
+                                    >
+                                        <option value="1">Aktif</option>
+                                        <option value="0">Nonaktif</option>
+                                    </select>
+                                </template>
+                                @if($bukaModalEditKelas)
+                                    @error('aktif')
+                                        <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                                    @enderror
+                                @endif
+                            </div>
+
+                            <div>
+                                <label for="edit_fasilitas_kelas" class="mb-1.5 block text-xs font-semibold text-stone-800">
+                                    Fasilitas Umum Kelas <span class="font-normal text-neutral-400">(opsional)</span>
+                                </label>
+                                <textarea
+                                    id="edit_fasilitas_kelas"
+                                    name="fasilitas_umum"
+                                    rows="3"
+                                    x-model="editKelas.fasilitas_umum"
+                                    placeholder="Pisahkan dengan koma, contoh: Isian, KM dalam, AC"
+                                    class="w-full rounded-2xl border border-neutral-300 bg-white px-4 py-3 text-sm outline-none transition placeholder:text-neutral-400 focus:border-stone-700 focus:ring-2 focus:ring-stone-200"
+                                ></textarea>
+                                @if($bukaModalEditKelas)
+                                    @error('fasilitas_umum')
+                                        <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                                    @enderror
+                                @endif
+                            </div>
+                        </div>
+
+                        <footer class="flex shrink-0 flex-col-reverse gap-2.5 border-t border-neutral-200 bg-white px-5 py-4 sm:flex-row sm:justify-end sm:px-6">
+                            <button
+                                type="button"
+                                @click="close()"
+                                class="inline-flex h-10 cursor-pointer items-center justify-center rounded-full border border-neutral-300 px-5 text-sm font-medium text-stone-700 transition hover:bg-neutral-100"
+                            >
+                                Batalkan
+                            </button>
+                            <button
+                                type="submit"
+                                class="btn-aisya-dark inline-flex h-10 cursor-pointer items-center justify-center rounded-full border border-black/20 px-6 text-sm font-medium text-white transition hover:opacity-90"
+                            >
+                                Simpan Perubahan
+                            </button>
+                        </footer>
+                    </form>
+                </section>
+            </div>
+        @endif
+
+        {{-- 5. Modal Konfirmasi Toggle Aktif / Nonaktif Kamar --}}
         <div
             x-data="{
-                show: @js($bukaModalEditKelas),
-                editKelas: @js($editKelasInitial),
-                openEdit(data) {
-                    this.editKelas = { ...data };
+                show: false,
+                toggleTarget: { url: '', kode: '', aktif: true },
+                openToggle(data) {
+                    this.toggleTarget = { ...data };
                     this.show = true;
                 },
                 close() {
@@ -1156,9 +1393,8 @@
             }"
             x-init="
                 $watch('show', value => document.body.classList.toggle('overflow-hidden', value));
-                if (show) { document.body.classList.add('overflow-hidden'); }
             "
-            x-on:open-edit-kelas.window="openEdit($event.detail)"
+            x-on:open-toggle-kamar.window="openToggle($event.detail)"
             x-on:keydown.escape.window="if (show) close()"
             x-cloak
             x-show="show"
@@ -1169,146 +1405,48 @@
             <section
                 role="dialog"
                 aria-modal="true"
-                aria-labelledby="edit-kelas-title"
-                class="flex max-h-[90vh] w-full max-w-[560px] flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-2xl"
+                aria-labelledby="toggle-kamar-title"
+                class="flex max-h-[90vh] w-full max-w-[460px] flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-2xl"
             >
                 <header class="flex shrink-0 items-start justify-between gap-4 border-b border-neutral-200 bg-white px-5 py-4 sm:px-6">
                     <div>
-                        <h2 id="edit-kelas-title" class="font-display text-lg font-semibold text-stone-950">Edit Kelas Kamar</h2>
-                        <p class="mt-0.5 text-xs text-neutral-500">Perbarui nama, harga sewa acuan, ukuran, dan fasilitas kelas kamar.</p>
+                        <h2
+                            id="toggle-kamar-title"
+                            class="font-display text-lg font-semibold text-stone-950"
+                            x-text="toggleTarget.aktif ? 'Nonaktifkan Kamar' : 'Aktifkan Kamar'"
+                        ></h2>
+                        <p
+                            class="mt-0.5 text-xs text-neutral-500"
+                            x-text="toggleTarget.aktif ? 'Ubah status ketersediaan kamar menjadi nonaktif sementara.' : 'Kembalikan status kamar menjadi tersedia untuk disewakan.'"
+                        ></p>
                     </div>
                     <button
                         type="button"
                         @click="close()"
-                        aria-label="Tutup modal edit kelas kamar"
+                        aria-label="Tutup modal konfirmasi status kamar"
                         class="-mr-1 -mt-1 inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-xl leading-none text-neutral-600 transition hover:bg-neutral-100 hover:text-black focus:outline-none focus:ring-2 focus:ring-neutral-300"
                     >
                         <span aria-hidden="true">&times;</span>
                     </button>
                 </header>
 
-                <form :action="editKelas.update_url" method="POST" class="flex min-h-0 flex-1 flex-col">
+                <form :action="toggleTarget.url" method="POST" class="flex min-h-0 flex-1 flex-col">
                     @csrf
-                    @method('PUT')
-                    <input type="hidden" name="form_modal" value="edit-kelas">
-                    <input type="hidden" name="edit_kelas_id" :value="editKelas.id">
+                    @method('PATCH')
 
-                    <div class="min-h-0 flex-1 space-y-4 overflow-y-auto px-5 py-4 sm:px-6">
-                        <div x-show="editKelas.ada_sewa_aktif" x-cloak role="status" class="rounded-xl border border-sky-200 bg-sky-50 p-3.5 text-xs leading-relaxed text-sky-900">
-                            Perubahan harga sewa hanya menjadi tarif acuan baru dan tidak mengubah nominal kontrak atau tagihan yang sudah berjalan.
-                        </div>
-
-                        <div>
-                            <label for="edit_nama_kelas" class="mb-1.5 block text-xs font-semibold text-stone-800">
-                                Nama Kelas <span class="text-red-600">*</span>
-                            </label>
-                            <input
-                                id="edit_nama_kelas"
-                                name="nama"
-                                type="text"
-                                maxlength="80"
-                                required
-                                x-model="editKelas.nama"
-                                class="h-11 w-full rounded-full border border-neutral-300 bg-white px-4 text-sm outline-none transition focus:border-stone-700 focus:ring-2 focus:ring-stone-200"
-                            >
-                            @if($bukaModalEditKelas)
-                                @error('nama')
-                                    <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
-                                @enderror
-                            @endif
-                        </div>
-
-                        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                            <div>
-                                <label for="edit_harga_kelas" class="mb-1.5 block text-xs font-semibold text-stone-800">
-                                    Harga Sewa / Bulan (Rp) <span class="text-red-600">*</span>
-                                </label>
-                                <input
-                                    id="edit_harga_kelas"
-                                    name="harga_kamar"
-                                    type="number"
-                                    min="0"
-                                    step="1"
-                                    required
-                                    x-model="editKelas.harga_kamar"
-                                    class="h-11 w-full rounded-full border border-neutral-300 bg-white px-4 text-sm outline-none transition focus:border-stone-700 focus:ring-2 focus:ring-stone-200"
-                                >
-                                @if($bukaModalEditKelas)
-                                    @error('harga_kamar')
-                                        <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
-                                    @enderror
-                                @endif
-                            </div>
-
-                            <div>
-                                <label for="edit_ukuran_kelas" class="mb-1.5 block text-xs font-semibold text-stone-800">
-                                    Ukuran Kamar <span class="font-normal text-neutral-400">(opsional)</span>
-                                </label>
-                                <input
-                                    id="edit_ukuran_kelas"
-                                    name="ukuran"
-                                    type="text"
-                                    maxlength="30"
-                                    x-model="editKelas.ukuran"
-                                    placeholder="Contoh: 3,5 x 4 m"
-                                    class="h-11 w-full rounded-full border border-neutral-300 bg-white px-4 text-sm outline-none transition placeholder:text-neutral-400 focus:border-stone-700 focus:ring-2 focus:ring-stone-200"
-                                >
-                                @if($bukaModalEditKelas)
-                                    @error('ukuran')
-                                        <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
-                                    @enderror
-                                @endif
-                            </div>
-                        </div>
-
-                        <div>
-                            <label for="edit_status_kelas" class="mb-1.5 block text-xs font-semibold text-stone-800">
-                                Status Kelas
-                            </label>
-                            <template x-if="editKelas.ada_sewa_aktif">
-                                <div>
-                                    <input type="hidden" name="aktif" value="1">
-                                    <div class="flex h-11 w-full items-center rounded-full border border-neutral-200 bg-neutral-100 px-4 text-sm text-neutral-600">
-                                        Aktif (Memiliki kamar sedang disewa)
-                                    </div>
-                                </div>
-                            </template>
-                            <template x-if="!editKelas.ada_sewa_aktif">
-                                <select
-                                    id="edit_status_kelas"
-                                    name="aktif"
-                                    x-model="editKelas.aktif"
-                                    class="h-11 w-full rounded-full border border-neutral-300 bg-white px-4 text-sm outline-none transition focus:border-stone-700 focus:ring-2 focus:ring-stone-200"
-                                >
-                                    <option value="1">Aktif</option>
-                                    <option value="0">Nonaktif</option>
-                                </select>
-                            </template>
-                            @if($bukaModalEditKelas)
-                                @error('aktif')
-                                    <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
-                                @enderror
-                            @endif
-                        </div>
-
-                        <div>
-                            <label for="edit_fasilitas_kelas" class="mb-1.5 block text-xs font-semibold text-stone-800">
-                                Fasilitas Umum Kelas <span class="font-normal text-neutral-400">(opsional)</span>
-                            </label>
-                            <textarea
-                                id="edit_fasilitas_kelas"
-                                name="fasilitas_umum"
-                                rows="3"
-                                x-model="editKelas.fasilitas_umum"
-                                placeholder="Pisahkan dengan koma, contoh: Isian, KM dalam, AC"
-                                class="w-full rounded-2xl border border-neutral-300 bg-white px-4 py-3 text-sm outline-none transition placeholder:text-neutral-400 focus:border-stone-700 focus:ring-2 focus:ring-stone-200"
-                            ></textarea>
-                            @if($bukaModalEditKelas)
-                                @error('fasilitas_umum')
-                                    <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
-                                @enderror
-                            @endif
-                        </div>
+                    <div class="min-h-0 flex-1 overflow-y-auto px-5 py-4 text-sm leading-relaxed text-neutral-700 sm:px-6">
+                        <template x-if="toggleTarget.aktif">
+                            <p>
+                                Nonaktifkan sementara kamar <strong class="font-semibold text-stone-950" x-text="toggleTarget.kode"></strong>?
+                                Kamar yang nonaktif tidak dapat dipilih pada pencatatan sewa baru sampai diaktifkan kembali.
+                            </p>
+                        </template>
+                        <template x-if="!toggleTarget.aktif">
+                            <p>
+                                Aktifkan kembali kamar <strong class="font-semibold text-stone-950" x-text="toggleTarget.kode"></strong>
+                                agar berstatus <strong class="font-semibold text-emerald-700">TERSEDIA</strong> dan siap disewakan?
+                            </p>
+                        </template>
                     </div>
 
                     <footer class="flex shrink-0 flex-col-reverse gap-2.5 border-t border-neutral-200 bg-white px-5 py-4 sm:flex-row sm:justify-end sm:px-6">
@@ -1321,10 +1459,10 @@
                         </button>
                         <button
                             type="submit"
-                            class="btn-aisya-dark inline-flex h-10 cursor-pointer items-center justify-center rounded-full border border-black/20 px-6 text-sm font-medium text-white transition hover:opacity-90"
-                        >
-                            Simpan Perubahan
-                        </button>
+                            :class="toggleTarget.aktif ? 'bg-red-600 hover:bg-red-700 border-red-700/20' : 'btn-aisya-dark border-black/20 hover:opacity-90'"
+                            class="inline-flex h-10 cursor-pointer items-center justify-center rounded-full border px-6 text-sm font-medium text-white transition"
+                            x-text="toggleTarget.aktif ? 'Ya, Nonaktifkan' : 'Ya, Aktifkan'"
+                        ></button>
                     </footer>
                 </form>
             </section>
