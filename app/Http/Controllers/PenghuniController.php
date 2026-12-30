@@ -8,7 +8,11 @@ use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class PenghuniController extends Controller
@@ -76,6 +80,29 @@ class PenghuniController extends Controller
             ->orderBy('nama')
             ->get();
 
+        $editPenghuniId = $request->session()->get('edit_penghuni_id')
+            ?? ($request->old('form_modal') === 'edit-penghuni' ? $request->old('edit_penghuni_id') : null);
+        $editPenghuniFallback = null;
+        if ($editPenghuniId) {
+            $editModel = Penghuni::with('user')->find($editPenghuniId);
+            if ($editModel) {
+                $editPenghuniFallback = [
+                    'id' => $editModel->id,
+                    'update_url' => route('penghuni.update', $editModel),
+                    'nama' => $editModel->nama,
+                    'nik' => $editModel->nik ?? '',
+                    'kontak_darurat' => $editModel->kontak_darurat ?? '',
+                    'kontak' => $editModel->kontak ?? '',
+                    'pekerjaan' => $editModel->pekerjaan ?? '',
+                    'alamat' => $editModel->alamat ?? '',
+                    'user_id' => $editModel->user?->id ? (string) $editModel->user->id : '',
+                    'akun_nama' => $editModel->user?->nama ?? '',
+                    'akun_email' => $editModel->user?->email ?? '',
+                    'foto' => $editModel->foto_ktp ? asset('storage/'.$editModel->foto_ktp) : '',
+                ];
+            }
+        }
+
         return view('admin.penghuni.index', compact(
             'penghuni',
             'akunTersedia',
@@ -84,6 +111,7 @@ class PenghuniController extends Controller
             'jumlahAktif',
             'segeraJatuhTempo',
             'jumlahRiwayat',
+            'editPenghuniFallback',
         ));
     }
 
@@ -127,41 +155,137 @@ class PenghuniController extends Controller
         return redirect()->route('penghuni.index')->with('success', 'Data penghuni berhasil ditambahkan.');
     }
 
-    public function edit(Penghuni $penghuni)
+    public function edit(Penghuni $penghuni): RedirectResponse
     {
-        $penghuni->load('user');
-
-        $akunTersedia = User::where('role', 'penghuni')
-            ->where(function ($query) use ($penghuni) {
-                $query->whereNull('penghuni_id')
-                    ->orWhere('penghuni_id', $penghuni->id);
-            })
-            ->orderBy('nama')
-            ->get();
-
-        return view('admin.penghuni.edit', compact('penghuni', 'akunTersedia'));
+        return redirect()
+            ->route('penghuni.index')
+            ->with('open_modal', 'edit-penghuni')
+            ->with('edit_penghuni_id', $penghuni->id);
     }
 
-    public function update(Request $request, Penghuni $penghuni)
+    public function update(Request $request, Penghuni $penghuni): RedirectResponse
     {
-        $validated = $request->validate([
-            'nama' => 'required|string|max:100',
-            'nik' => 'required|string|max:20|unique:penghuni,nik,'.$penghuni->id,
-            'kontak' => 'required|string|max:20',
-            'alamat' => 'nullable|string',
-            'pekerjaan' => 'nullable|string|max:100',
-            'kontak_darurat' => 'nullable|string|max:20',
-            'foto_ktp' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
+        $validator = Validator::make($request->all(), [
+            'nama' => ['required', 'string', 'max:100'],
+            'nik' => ['required', 'string', 'max:20', Rule::unique('penghuni', 'nik')->ignore($penghuni->id)],
+            'kontak' => ['required', 'string', 'max:20'],
+            'alamat' => ['nullable', 'string'],
+            'pekerjaan' => ['nullable', 'string', 'max:100'],
+            'kontak_darurat' => ['nullable', 'string', 'max:20'],
+            'foto_ktp' => ['nullable', 'image', 'mimes:jpg,jpeg,png', 'max:2048'],
+            'user_id' => [
+                'nullable',
+                'integer',
+                Rule::exists('users', 'id')->where(function ($query) use ($penghuni): void {
+                    $query->where('role', 'penghuni')
+                        ->where(function ($subQuery) use ($penghuni): void {
+                            $subQuery->whereNull('penghuni_id')
+                                ->orWhere('penghuni_id', $penghuni->id);
+                        });
+                }),
+            ],
         ]);
 
-        if ($request->hasFile('foto_ktp')) {
-            if ($penghuni->foto_ktp) {
-                Storage::disk('public')->delete($penghuni->foto_ktp);
-            }
-            $validated['foto_ktp'] = $request->file('foto_ktp')->store('ktp', 'public');
+        if ($validator->fails()) {
+            return redirect()
+                ->route('penghuni.index')
+                ->withInput()
+                ->withErrors($validator)
+                ->with('open_modal', 'edit-penghuni')
+                ->with('edit_penghuni_id', $penghuni->id);
         }
 
-        $penghuni->update($validated);
+        $validated = $validator->validated();
+        $fotoBaru = null;
+        $fotoLama = $penghuni->foto_ktp;
+
+        if ($request->hasFile('foto_ktp')) {
+            $fotoBaru = $request->file('foto_ktp')->store('ktp', 'public');
+            $validated['foto_ktp'] = $fotoBaru;
+        } else {
+            unset($validated['foto_ktp']);
+        }
+
+        $hasUserIdField = $request->has('user_id');
+        $userIdBaru = $hasUserIdField && ! empty($validated['user_id']) ? (int) $validated['user_id'] : null;
+        unset($validated['user_id']);
+
+        try {
+            DB::transaction(function () use ($penghuni, $validated, $hasUserIdField, $userIdBaru): void {
+                if ($hasUserIdField) {
+                    if ($userIdBaru !== null) {
+                        $lockedUsers = User::query()
+                            ->where(function ($query) use ($userIdBaru, $penghuni): void {
+                                $query->where('id', $userIdBaru)
+                                    ->orWhere('penghuni_id', $penghuni->id);
+                            })
+                            ->orderBy('id')
+                            ->lockForUpdate()
+                            ->get();
+
+                        $userTujuan = $lockedUsers->firstWhere('id', $userIdBaru);
+
+                        if (
+                            $userTujuan === null
+                            || $userTujuan->role !== 'penghuni'
+                            || ($userTujuan->penghuni_id !== null && (int) $userTujuan->penghuni_id !== (int) $penghuni->id)
+                        ) {
+                            throw ValidationException::withMessages([
+                                'user_id' => 'Akun pengguna tidak valid atau sudah terhubung ke penghuni lain.',
+                            ]);
+                        }
+
+                        $idsUntukDilepas = $lockedUsers
+                            ->where('penghuni_id', $penghuni->id)
+                            ->where('id', '!=', $userIdBaru)
+                            ->pluck('id')
+                            ->all();
+
+                        if ($idsUntukDilepas !== []) {
+                            User::whereIn('id', $idsUntukDilepas)->update(['penghuni_id' => null]);
+                        }
+
+                        if ((int) $userTujuan->penghuni_id !== (int) $penghuni->id) {
+                            $userTujuan->update(['penghuni_id' => $penghuni->id]);
+                        }
+                    } else {
+                        $akunLamaIds = User::query()
+                            ->where('penghuni_id', $penghuni->id)
+                            ->orderBy('id')
+                            ->lockForUpdate()
+                            ->pluck('id')
+                            ->all();
+
+                        if ($akunLamaIds !== []) {
+                            User::whereIn('id', $akunLamaIds)->update(['penghuni_id' => null]);
+                        }
+                    }
+                }
+
+                $penghuni->update($validated);
+            });
+        } catch (ValidationException $e) {
+            if ($fotoBaru) {
+                Storage::disk('public')->delete($fotoBaru);
+            }
+
+            return redirect()
+                ->route('penghuni.index')
+                ->withInput()
+                ->withErrors($e->errors())
+                ->with('open_modal', 'edit-penghuni')
+                ->with('edit_penghuni_id', $penghuni->id);
+        } catch (\Throwable $e) {
+            if ($fotoBaru) {
+                Storage::disk('public')->delete($fotoBaru);
+            }
+
+            throw $e;
+        }
+
+        if ($fotoBaru && $fotoLama && $fotoLama !== $fotoBaru) {
+            Storage::disk('public')->delete($fotoLama);
+        }
 
         return redirect()->route('penghuni.index')->with('success', 'Data penghuni berhasil diperbarui.');
     }

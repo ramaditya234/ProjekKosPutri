@@ -150,17 +150,17 @@
                 <table class="w-full min-w-[740px] border-collapse text-left text-sm">
                     <thead>
                         <tr class="border-y border-neutral-200 text-xs font-semibold tracking-wide text-neutral-500">
-                            <th scope="col" class="w-10 px-2 py-3 text-center">NO</th>
-                            <th scope="col" class="px-2.5 py-3">PENYEWA</th>
-                            <th scope="col" class="px-2.5 py-3">UNIT</th>
-                            <th scope="col" class="px-2.5 py-3">DURASI</th>
-                            <th scope="col" class="px-2.5 py-3">NOMINAL</th>
-                            <th scope="col" class="px-2.5 py-3">PERIODE SEWA</th>
-                            <th scope="col" class="px-2.5 py-3">STATUS</th>
-                            <th scope="col" class="px-2.5 py-3 text-right">TINDAKAN</th>
+                            <th scope="col" class="w-10 px-2 py-3.5 text-center align-middle leading-none">NO</th>
+                            <th scope="col" class="px-2.5 py-3.5 align-middle leading-none">PENYEWA</th>
+                            <th scope="col" class="px-2.5 py-3.5 align-middle leading-none">UNIT</th>
+                            <th scope="col" class="px-2.5 py-3.5 align-middle leading-none">DURASI</th>
+                            <th scope="col" class="px-2.5 py-3.5 align-middle leading-none">NOMINAL</th>
+                            <th scope="col" class="px-2.5 py-3.5 align-middle leading-none">PERIODE SEWA</th>
+                            <th scope="col" class="px-2.5 py-3.5 align-middle leading-none">STATUS</th>
+                            <th scope="col" class="px-2.5 py-3.5 text-right align-middle leading-none">TINDAKAN</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-neutral-200 text-stone-950">
+                    <tbody class="divide-y divide-neutral-200 border-b border-neutral-200 text-stone-950">
                         @php
                             $hariIni = \Carbon\Carbon::today('Asia/Jakarta');
                         @endphp
@@ -192,36 +192,36 @@
                                     : 'Aksi tidak tersedia untuk penyewaan yang sudah keluar';
                             @endphp
                             <tr class="transition hover:bg-neutral-50">
-                                <td class="px-2 py-3 text-center font-semibold text-neutral-500">
+                                <td class="px-2 py-3.5 text-center align-middle font-semibold text-neutral-500">
                                     {{ $penyewaan->firstItem() + $index }}
                                 </td>
-                                <td class="px-2.5 py-3 whitespace-nowrap">
+                                <td class="px-2.5 py-3.5 align-middle whitespace-nowrap">
                                     <p class="font-medium">{{ $sewa->penghuni->nama ?? 'Penghuni dihapus' }}</p>
                                     @if(!empty($sewa->penghuni->kontak))
                                         <p class="mt-0.5 text-xs text-neutral-500">{{ $sewa->penghuni->kontak }}</p>
                                     @endif
                                 </td>
-                                <td class="px-2.5 py-3 whitespace-nowrap">
+                                <td class="px-2.5 py-3.5 align-middle whitespace-nowrap">
                                     <p class="font-medium">{{ $sewa->kamar->kode ?? '-' }}</p>
                                     @if(!empty($sewa->kamar->kelasKamar->nama))
                                         <p class="mt-0.5 text-xs text-neutral-500">{{ $sewa->kamar->kelasKamar->nama }}</p>
                                     @endif
                                 </td>
-                                <td class="px-2.5 py-3 whitespace-nowrap text-neutral-700">{{ $sewa->masa_sewa }} bln</td>
-                                <td class="px-2.5 py-3 whitespace-nowrap font-medium">
+                                <td class="px-2.5 py-3.5 align-middle whitespace-nowrap text-neutral-700">{{ $sewa->masa_sewa }} bln</td>
+                                <td class="px-2.5 py-3.5 align-middle whitespace-nowrap font-medium">
                                     Rp{{ number_format($sewa->tarif, 0, ',', '.') }}
                                 </td>
-                                <td class="px-2.5 py-3 whitespace-nowrap text-neutral-700">
+                                <td class="px-2.5 py-3.5 align-middle whitespace-nowrap text-neutral-700">
                                     {{ $tanggalMulai->locale('id')->translatedFormat('d M') }} –
                                     {{ $tanggalAkhir->locale('id')->translatedFormat('d M Y') }}
                                 </td>
-                                <td class="px-2.5 py-3 whitespace-nowrap">
+                                <td class="px-2.5 py-3.5 align-middle whitespace-nowrap">
                                     <span class="inline-flex rounded-full px-2.5 py-1 text-xs font-bold {{ $kelasStatus }}"
                                         @if($akanHabis) title="Masa sewa berakhir dalam 7 hari" @endif>
                                         {{ $labelStatus }}
                                     </span>
                                 </td>
-                                <td class="px-2.5 py-3 text-right">
+                                <td class="px-2.5 py-3.5 align-middle text-right">
                                     <div class="flex items-center justify-end gap-1.5">
                                         <button type="button" aria-label="Lihat detail penyewaan"
                                             title="Lihat detail penyewaan"
@@ -231,7 +231,7 @@
                                             data-kelas="{{ $sewa->kamar->kelasKamar->nama ?? '—' }}"
                                             data-durasi="{{ $sewa->masa_sewa }} Bulan"
                                             data-nominal="Rp{{ number_format($sewa->tarif, 0, ',', '.') }}"
-                                            data-periode="{{ $tanggalMulai->locale('id')->translatedFormat('d M').' – '.$tanggalAkhir->locale('id')->translatedFormat('d M Y') }}"
+                                            data-periode="{{ $tanggalMulai->locale('id')->translatedFormat('d M Y').' – '.$tanggalAkhir->locale('id')->translatedFormat('d M Y') }}"
                                             data-status="{{ $labelStatus }}"
                                             data-akan-habis="{{ $akanHabis ? '1' : '0' }}"
                                             @click="selectedPenyewaan = {
@@ -253,10 +253,31 @@
                                             </svg>
                                         </button>
                                         @if($isAdmin && $sewa->status === 'aktif')
-                                            {{-- TODO: Aktifkan tombol edit setelah route/handler tersedia. --}}
                                             <button type="button" aria-label="Edit penyewaan"
-                                                title="TODO: Route edit penyewaan belum tersedia" disabled
-                                                class="flex h-8 w-8 cursor-not-allowed items-center justify-center rounded-lg bg-black text-white shadow-sm">
+                                                title="Edit penyewaan"
+                                                data-id="{{ $sewa->id }}"
+                                                data-update-url="{{ route('penyewaan.update', $sewa) }}"
+                                                data-kamar-id="{{ $sewa->kamar_id }}"
+                                                data-kamar-label="{{ ($sewa->kamar->kode ?? '-').' — '.($sewa->kamar->kelasKamar->nama ?? '-').' · Rp'.number_format($sewa->kamar->kelasKamar->harga_kamar ?? 0, 0, ',', '.') }}"
+                                                data-penghuni-id="{{ $sewa->penghuni_id }}"
+                                                data-penghuni-label="{{ ($sewa->penghuni->nama ?? 'Penghuni dihapus').' — '.($sewa->penghuni->kontak ?? '') }}"
+                                                data-mulai="{{ $sewa->mulai->toDateString() }}"
+                                                data-masa-sewa="{{ (int) $sewa->masa_sewa }}"
+                                                data-tarif="{{ (int) round((float) $sewa->tarif) }}"
+                                                data-tagihan-exists="{{ $sewa->tagihan_exists ? '1' : '0' }}"
+                                                @click="$dispatch('open-edit-sewa', {
+                                                    id: Number($el.dataset.id),
+                                                    update_url: $el.dataset.updateUrl,
+                                                    kamar_id: Number($el.dataset.kamarId),
+                                                    kamar_label: $el.dataset.kamarLabel,
+                                                    penghuni_id: Number($el.dataset.penghuniId),
+                                                    penghuni_label: $el.dataset.penghuniLabel,
+                                                    mulai: $el.dataset.mulai,
+                                                    masa_sewa: Number($el.dataset.masaSewa),
+                                                    tarif: $el.dataset.tarif,
+                                                    tagihan_exists: $el.dataset.tagihanExists === '1',
+                                                })"
+                                                class="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg bg-black text-white shadow-sm transition hover:bg-neutral-800">
                                                 <svg class="h-4 w-4" viewBox="0 0 20 20" fill="none" aria-hidden="true">
                                                     <path d="M5 2.8h6l4 4v5.1M11 2.8v4h4M5 2.8v14.4h4.2" stroke="currentColor"
                                                         stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
@@ -318,8 +339,7 @@
                     </tbody>
                 </table>
             </div>
-            <div
-                class="mt-4 flex flex-col gap-3 border-t border-neutral-200 pt-3 sm:flex-row sm:items-center sm:justify-between">
+            <div class="flex flex-col gap-3 pt-3 sm:flex-row sm:items-center sm:justify-between">
                 <p class="text-xs text-neutral-500">
                     Menampilkan {{ $penyewaan->count() }} dari {{ $penyewaan->total() }} penyewaan
                 </p>
@@ -368,14 +388,14 @@
                             Detail Penyewaan
                         </h2>
                         <p class="mt-0.5 font-sans text-xs font-normal text-neutral-500">
-                            Detail penyewa
+                            Detail penyewaan
                         </p>
                     </div>
                     <button
                         type="button"
                         @click="selectedPenyewaan = null"
                         aria-label="Tutup detail penyewaan"
-                        class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-neutral-700 transition hover:bg-neutral-100"
+                        class="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-neutral-700 transition hover:bg-neutral-100"
                     >
                         <svg class="h-4 w-4" viewBox="0 0 20 20" fill="none" aria-hidden="true">
                             <path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
@@ -387,7 +407,7 @@
                 <div class="min-h-0 flex-1 overflow-y-auto pt-3">
                     {{-- STATUS --}}
                     <div class="border-b border-neutral-200 px-2 pb-3">
-                        <p class="font-sans text-[11px] font-semibold tracking-wide text-neutral-500">STATUS</p>
+                        <p class="font-sans text-xs font-semibold uppercase tracking-wide text-neutral-500">STATUS</p>
                         <div
                             :data-status-detail-penyewa="(selectedPenyewaan?.status || '').toLowerCase()"
                             class="mt-2 flex h-7 w-full items-center justify-center rounded-full px-3 font-sans text-[11px] font-bold tracking-wide"
@@ -403,11 +423,11 @@
                     {{-- NAMA & NOMOR HP --}}
                     <div class="grid grid-cols-1 gap-3 border-b border-neutral-200 px-2 py-2.5 sm:grid-cols-2 sm:gap-6">
                         <div>
-                            <p class="font-sans text-[11px] font-semibold tracking-wide text-neutral-500">NAMA</p>
+                            <p class="font-sans text-xs font-semibold uppercase tracking-wide text-neutral-500">NAMA</p>
                             <p class="mt-1.5 font-sans text-sm font-semibold text-black" x-text="selectedPenyewaan?.nama || '—'"></p>
                         </div>
                         <div>
-                            <p class="font-sans text-[11px] font-semibold tracking-wide text-neutral-500">NOMOR HP</p>
+                            <p class="font-sans text-xs font-semibold uppercase tracking-wide text-neutral-500">NOMOR HP</p>
                             <p class="mt-1.5 font-sans text-sm font-semibold tabular-nums text-black" x-text="selectedPenyewaan?.kontak || '—'"></p>
                         </div>
                     </div>
@@ -415,29 +435,29 @@
                     {{-- UNIT & KELAS KAMAR --}}
                     <div class="grid grid-cols-1 gap-3 border-b border-neutral-200 px-2 py-2.5 sm:grid-cols-2 sm:gap-6">
                         <div>
-                            <p class="font-sans text-[11px] font-semibold tracking-wide text-neutral-500">UNIT</p>
+                            <p class="font-sans text-xs font-semibold uppercase tracking-wide text-neutral-500">UNIT</p>
                             <p class="mt-1.5 font-sans text-sm font-semibold text-black" x-text="selectedPenyewaan?.unit || '—'"></p>
                         </div>
                         <div>
-                            <p class="font-sans text-[11px] font-semibold tracking-wide text-neutral-500">KELAS KAMAR</p>
+                            <p class="font-sans text-xs font-semibold uppercase tracking-wide text-neutral-500">KELAS KAMAR</p>
                             <p class="mt-1.5 font-sans text-sm font-semibold text-black" x-text="selectedPenyewaan?.kelas || '—'"></p>
                         </div>
                     </div>
 
                     {{-- DURASI SEWA --}}
                     <div class="border-b border-neutral-200 px-2 py-2.5">
-                        <p class="font-sans text-[11px] font-semibold tracking-wide text-neutral-500">DURASI SEWA</p>
+                        <p class="font-sans text-xs font-semibold uppercase tracking-wide text-neutral-500">DURASI SEWA</p>
                         <p class="mt-1.5 font-sans text-sm font-semibold text-black" x-text="selectedPenyewaan?.durasi || '—'"></p>
                     </div>
 
                     {{-- NOMINAL & PERIODE SEWA --}}
                     <div class="grid grid-cols-1 gap-3 px-2 pb-2 pt-2.5 sm:grid-cols-2 sm:gap-6">
                         <div>
-                            <p class="font-sans text-[11px] font-semibold tracking-wide text-neutral-500">NOMINAL</p>
+                            <p class="font-sans text-xs font-semibold uppercase tracking-wide text-neutral-500">NOMINAL</p>
                             <p class="mt-1.5 font-sans text-sm font-semibold text-black" x-text="selectedPenyewaan?.nominal || '—'"></p>
                         </div>
                         <div>
-                            <p class="font-sans text-[11px] font-semibold tracking-wide text-neutral-500">PERIODE SEWA</p>
+                            <p class="font-sans text-xs font-semibold uppercase tracking-wide text-neutral-500">PERIODE SEWA</p>
                             <p class="mt-1.5 font-sans text-sm font-semibold text-black" x-text="selectedPenyewaan?.periode || '—'"></p>
                         </div>
                     </div>
@@ -536,9 +556,11 @@
                                         </option>
                                     @endforeach
                                 </select>
-                                @error('kamar_id')
-                                    <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
-                                @enderror
+                                @if($bukaModalTambahSewa)
+                                    @error('kamar_id')
+                                        <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                                    @enderror
+                                @endif
                             </div>
 
                             <div>
@@ -552,9 +574,11 @@
                                         </option>
                                     @endforeach
                                 </select>
-                                @error('penghuni_id')
-                                    <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
-                                @enderror
+                                @if($bukaModalTambahSewa)
+                                    @error('penghuni_id')
+                                        <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                                    @enderror
+                                @endif
                             </div>
 
                             <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -562,17 +586,21 @@
                                     <label for="tambah_mulai" class="mb-1.5 block text-xs font-semibold text-stone-800">Tanggal mulai <span class="text-red-600">*</span></label>
                                     <input id="tambah_mulai" type="date" name="mulai" value="{{ old('form_modal') === 'tambah-sewa' ? old('mulai', today()->toDateString()) : today()->toDateString() }}" required
                                         class="h-11 w-full rounded-full border border-neutral-300 px-4 text-sm outline-none transition focus:border-stone-700 focus:ring-2 focus:ring-stone-200">
-                                    @error('mulai')
-                                        <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
-                                    @enderror
+                                    @if($bukaModalTambahSewa)
+                                        @error('mulai')
+                                            <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                                        @enderror
+                                    @endif
                                 </div>
                                 <div>
                                     <label for="tambah_masa_sewa" class="mb-1.5 block text-xs font-semibold text-stone-800">Siklus awal sewa (bulan) <span class="text-red-600">*</span></label>
                                     <input id="tambah_masa_sewa" name="masa_sewa" type="number" min="1" value="{{ old('form_modal') === 'tambah-sewa' ? old('masa_sewa', 1) : 1 }}" required
                                         class="h-11 w-full rounded-full border border-neutral-300 px-4 text-sm outline-none transition focus:border-stone-700 focus:ring-2 focus:ring-stone-200">
-                                    @error('masa_sewa')
-                                        <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
-                                    @enderror
+                                    @if($bukaModalTambahSewa)
+                                        @error('masa_sewa')
+                                            <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                                        @enderror
+                                    @endif
                                 </div>
                             </div>
 
@@ -584,9 +612,11 @@
                                 <p class="mt-1 text-xs text-neutral-500">
                                     Siklus awal hanya durasi awal; sewa bulanan berjalan terus hingga aksi Selesaikan Sewa.
                                 </p>
-                                @error('tarif')
-                                    <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
-                                @enderror
+                                @if($bukaModalTambahSewa)
+                                    @error('tarif')
+                                        <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                                    @enderror
+                                @endif
                             </div>
                         </div>
 
@@ -598,6 +628,222 @@
                             <button type="submit" @disabled($tidakBisaBuatSewa)
                                 class="btn-aisya-dark inline-flex h-10 cursor-pointer items-center justify-center rounded-full border border-black/20 px-6 text-sm font-medium text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50">
                                 Simpan Penyewaan
+                            </button>
+                        </footer>
+                    </form>
+                </section>
+            </div>
+
+            @php
+                $bukaModalEditSewa = session('open_modal') === 'edit-sewa'
+                    || ($errors->any() && old('form_modal') === 'edit-sewa');
+                $editInitial = $editSewaFallback ?? [
+                    'id' => null,
+                    'update_url' => '',
+                    'kamar_id' => '',
+                    'kamar_label' => '',
+                    'penghuni_id' => '',
+                    'penghuni_label' => '',
+                    'mulai' => '',
+                    'masa_sewa' => 1,
+                    'tarif' => '',
+                    'tagihan_exists' => false,
+                ];
+                if ($bukaModalEditSewa && old('form_modal') === 'edit-sewa') {
+                    if (!($editInitial['tagihan_exists'] ?? false)) {
+                        $editInitial['kamar_id'] = old('kamar_id', $editInitial['kamar_id']);
+                        $editInitial['penghuni_id'] = old('penghuni_id', $editInitial['penghuni_id']);
+                        $editInitial['mulai'] = old('mulai', $editInitial['mulai']);
+                        $editInitial['masa_sewa'] = old('masa_sewa', $editInitial['masa_sewa']);
+                    }
+                    $editInitial['tarif'] = old('tarif', $editInitial['tarif']);
+                }
+            @endphp
+            <div
+                x-data="{
+                    show: @js($bukaModalEditSewa),
+                    editSewa: @js($editInitial),
+                    availableKamarIds: @js($kamar->pluck('id')->map(fn ($id) => (int) $id)->values()),
+                    availablePenghuniIds: @js($penghuni->pluck('id')->map(fn ($id) => (int) $id)->values()),
+                    openEdit(data) {
+                        this.editSewa = { ...data };
+                        this.show = true;
+                    },
+                    close() {
+                        this.show = false;
+                    },
+                }"
+                x-init="
+                    $watch('show', value => document.body.classList.toggle('overflow-hidden', value));
+                    if (show) { document.body.classList.add('overflow-hidden'); }
+                "
+                x-on:open-edit-sewa.window="openEdit($event.detail)"
+                x-on:keydown.escape.window="if (show) close()"
+                x-cloak
+                x-show="show"
+                x-transition.opacity
+                @click.self="close()"
+                class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-3 sm:p-6"
+            >
+                <section
+                    role="dialog"
+                    aria-modal="true"
+                    aria-labelledby="edit-penyewaan-title"
+                    class="flex max-h-[90vh] w-full max-w-[620px] flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-2xl"
+                >
+                    <header class="flex shrink-0 items-start justify-between gap-4 border-b border-neutral-200 bg-white px-5 py-4 sm:px-6">
+                        <div>
+                            <h2 id="edit-penyewaan-title" class="font-display text-lg font-semibold text-stone-950">Edit Penyewaan</h2>
+                            <p class="mt-0.5 text-xs text-neutral-500">Perbarui tarif sewa atau koreksi data sebelum tagihan terbit.</p>
+                        </div>
+                        <button
+                            type="button"
+                            @click="close()"
+                            aria-label="Tutup modal edit penyewaan"
+                            class="-mr-1 -mt-1 inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-xl leading-none text-neutral-600 transition hover:bg-neutral-100 hover:text-black focus:outline-none focus:ring-2 focus:ring-neutral-300"
+                        >
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </header>
+
+                    <form :action="editSewa.update_url" method="POST" class="flex min-h-0 flex-1 flex-col">
+                        @csrf
+                        @method('PUT')
+                        <input type="hidden" name="form_modal" value="edit-sewa">
+                        <input type="hidden" name="edit_sewa_id" :value="editSewa.id">
+
+                        <div class="min-h-0 flex-1 space-y-4 overflow-y-auto px-5 py-4 sm:px-6">
+                            @if($bukaModalEditSewa && $errors->any())
+                                <div role="alert" class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+                                    <ul class="list-inside list-disc space-y-1">
+                                        @foreach($errors->all() as $error)
+                                            <li>{{ $error }}</li>
+                                        @endforeach
+                                    </ul>
+                                </div>
+                            @endif
+
+                            <div x-show="editSewa.tagihan_exists" x-cloak role="status" class="rounded-xl border border-sky-200 bg-sky-50 p-3.5 text-xs leading-relaxed text-sky-900">
+                                Tagihan sudah pernah terbit untuk sewa ini. Kamar, penghuni, tanggal mulai, dan siklus awal dikunci untuk menjaga riwayat. Perubahan tarif hanya berlaku untuk tagihan periode berikutnya.
+                            </div>
+
+                            <template x-if="editSewa.tagihan_exists">
+                                <div class="space-y-4">
+                                    <div>
+                                        <p class="mb-1.5 block text-xs font-semibold text-stone-800">Kamar</p>
+                                        <div class="flex h-11 w-full items-center rounded-full border border-neutral-200 bg-neutral-100 px-4 text-sm text-neutral-600" x-text="editSewa.kamar_label || '—'"></div>
+                                    </div>
+                                    <div>
+                                        <p class="mb-1.5 block text-xs font-semibold text-stone-800">Penghuni</p>
+                                        <div class="flex h-11 w-full items-center rounded-full border border-neutral-200 bg-neutral-100 px-4 text-sm text-neutral-600" x-text="editSewa.penghuni_label || '—'"></div>
+                                    </div>
+                                    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                                        <div>
+                                            <p class="mb-1.5 block text-xs font-semibold text-stone-800">Tanggal mulai</p>
+                                            <div class="flex h-11 w-full items-center rounded-full border border-neutral-200 bg-neutral-100 px-4 text-sm text-neutral-600" x-text="editSewa.mulai || '—'"></div>
+                                        </div>
+                                        <div>
+                                            <p class="mb-1.5 block text-xs font-semibold text-stone-800">Siklus awal sewa (bulan)</p>
+                                            <div class="flex h-11 w-full items-center rounded-full border border-neutral-200 bg-neutral-100 px-4 text-sm text-neutral-600" x-text="(editSewa.masa_sewa || 1) + ' Bulan'"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </template>
+
+                            <template x-if="!editSewa.tagihan_exists">
+                                <div class="space-y-4">
+                                    <div>
+                                        <label for="edit_kamar_id" class="mb-1.5 block text-xs font-semibold text-stone-800">Kamar <span class="text-red-600">*</span></label>
+                                        <select id="edit_kamar_id" name="kamar_id" required x-model="editSewa.kamar_id"
+                                            class="h-11 w-full rounded-full border border-neutral-300 bg-white px-4 text-sm outline-none transition focus:border-stone-700 focus:ring-2 focus:ring-stone-200">
+                                            <option value="">Pilih kamar</option>
+                                            <template x-if="editSewa.kamar_id && !availableKamarIds.includes(Number(editSewa.kamar_id))">
+                                                <option :value="editSewa.kamar_id" x-text="editSewa.kamar_label"></option>
+                                            </template>
+                                            @foreach($kamar as $itemKamar)
+                                                <option value="{{ $itemKamar->id }}">
+                                                    {{ $itemKamar->kode }} — {{ $itemKamar->kelasKamar->nama ?? '-' }} ·
+                                                    Rp{{ number_format($itemKamar->kelasKamar->harga_kamar ?? 0, 0, ',', '.') }}
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                        @if($bukaModalEditSewa)
+                                            @error('kamar_id')
+                                                <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                                            @enderror
+                                        @endif
+                                    </div>
+
+                                    <div>
+                                        <label for="edit_penghuni_id" class="mb-1.5 block text-xs font-semibold text-stone-800">Penghuni <span class="text-red-600">*</span></label>
+                                        <select id="edit_penghuni_id" name="penghuni_id" required x-model="editSewa.penghuni_id"
+                                            class="h-11 w-full rounded-full border border-neutral-300 bg-white px-4 text-sm outline-none transition focus:border-stone-700 focus:ring-2 focus:ring-stone-200">
+                                            <option value="">Pilih penghuni</option>
+                                            <template x-if="editSewa.penghuni_id && !availablePenghuniIds.includes(Number(editSewa.penghuni_id))">
+                                                <option :value="editSewa.penghuni_id" x-text="editSewa.penghuni_label"></option>
+                                            </template>
+                                            @foreach($penghuni as $itemPenghuni)
+                                                <option value="{{ $itemPenghuni->id }}">
+                                                    {{ $itemPenghuni->nama }} — {{ $itemPenghuni->kontak }}
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                        @if($bukaModalEditSewa)
+                                            @error('penghuni_id')
+                                                <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                                            @enderror
+                                        @endif
+                                    </div>
+
+                                    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                                        <div>
+                                            <label for="edit_mulai" class="mb-1.5 block text-xs font-semibold text-stone-800">Tanggal mulai <span class="text-red-600">*</span></label>
+                                            <input id="edit_mulai" type="date" name="mulai" required x-model="editSewa.mulai"
+                                                class="h-11 w-full rounded-full border border-neutral-300 px-4 text-sm outline-none transition focus:border-stone-700 focus:ring-2 focus:ring-stone-200">
+                                            @if($bukaModalEditSewa)
+                                                @error('mulai')
+                                                    <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                                                @enderror
+                                            @endif
+                                        </div>
+                                        <div>
+                                            <label for="edit_masa_sewa" class="mb-1.5 block text-xs font-semibold text-stone-800">Siklus awal sewa (bulan) <span class="text-red-600">*</span></label>
+                                            <input id="edit_masa_sewa" name="masa_sewa" type="number" min="1" required x-model="editSewa.masa_sewa"
+                                                class="h-11 w-full rounded-full border border-neutral-300 px-4 text-sm outline-none transition focus:border-stone-700 focus:ring-2 focus:ring-stone-200">
+                                            @if($bukaModalEditSewa)
+                                                @error('masa_sewa')
+                                                    <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                                                @enderror
+                                            @endif
+                                        </div>
+                                    </div>
+                                </div>
+                            </template>
+
+                            <div>
+                                <label for="edit_tarif" class="mb-1.5 block text-xs font-semibold text-stone-800">Tarif per bulan <span class="font-normal text-neutral-400">(opsional)</span></label>
+                                <input id="edit_tarif" type="number" name="tarif" min="0" step="1" x-model="editSewa.tarif"
+                                    placeholder="Otomatis dari kelas kamar"
+                                    class="h-11 w-full rounded-full border border-neutral-300 px-4 text-sm outline-none transition placeholder:text-neutral-400 focus:border-stone-700 focus:ring-2 focus:ring-stone-200">
+                                <p class="mt-1 text-xs text-neutral-500">
+                                    Siklus awal hanya durasi awal; sewa bulanan berjalan terus hingga aksi Selesaikan Sewa.
+                                </p>
+                                @if($bukaModalEditSewa)
+                                    @error('tarif')
+                                        <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                                    @enderror
+                                @endif
+                            </div>
+                        </div>
+
+                        <footer class="flex shrink-0 flex-col-reverse gap-2.5 border-t border-neutral-200 bg-white px-5 py-4 sm:flex-row sm:justify-end sm:px-6">
+                            <button type="button" @click="close()"
+                                class="inline-flex h-10 cursor-pointer items-center justify-center rounded-full border border-neutral-300 px-5 text-sm font-medium text-stone-700 transition hover:bg-neutral-100">
+                                Batalkan
+                            </button>
+                            <button type="submit"
+                                class="btn-aisya-dark inline-flex h-10 cursor-pointer items-center justify-center rounded-full border border-black/20 px-6 text-sm font-medium text-white transition hover:opacity-90">
+                                Simpan Perubahan
                             </button>
                         </footer>
                     </form>

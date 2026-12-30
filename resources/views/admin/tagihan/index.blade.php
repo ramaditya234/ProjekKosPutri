@@ -81,7 +81,7 @@
                                 <path d="m13 13 4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
                             </svg>
                             <input id="q" name="q" type="search" value="{{ $search }}" placeholder="Cari nama penghuni"
-                                   class="h-9 w-full rounded-full border border-black/20 bg-white pl-9 pr-3.5 text-sm outline-none transition placeholder:text-neutral-400 focus:border-stone-700 focus:ring-2 focus:ring-stone-200 sm:w-48">
+                                   class="h-9 w-full rounded-full border border-black/20 bg-white pl-9 pr-3.5 text-sm outline-none transition placeholder:text-neutral-400 focus:border-stone-700 focus:ring-2 focus:ring-stone-200 sm:w-56">
                         </div>
 
                         <label id="status-label" class="sr-only">Filter status tagihan</label>
@@ -135,57 +135,78 @@
                 <table class="w-full min-w-[740px] border-collapse text-left text-sm">
                     <thead>
                         <tr class="border-y border-neutral-200 text-xs font-semibold tracking-wide text-neutral-500">
-                            <th scope="col" class="w-10 px-2 py-3 text-center">NO</th>
-                            <th scope="col" class="px-2.5 py-3">PENYEWA</th>
-                            <th scope="col" class="px-2.5 py-3">UNIT</th>
-                            <th scope="col" class="px-2.5 py-3">PERIODE SEWA</th>
-                            <th scope="col" class="px-2.5 py-3">JATUH TEMPO</th>
-                            <th scope="col" class="px-2.5 py-3">NOMINAL</th>
-                            <th scope="col" class="px-2.5 py-3">STATUS</th>
-                            <th scope="col" class="px-2.5 py-3 text-right">TINDAKAN</th>
+                            <th scope="col" class="w-10 px-2 py-3.5 text-center align-middle leading-none">NO</th>
+                            <th scope="col" class="px-2.5 py-3.5 align-middle leading-none">PENYEWA</th>
+                            <th scope="col" class="px-2.5 py-3.5 align-middle leading-none">UNIT</th>
+                            <th scope="col" class="px-2.5 py-3.5 align-middle leading-none">PERIODE SEWA</th>
+                            <th scope="col" class="px-2.5 py-3.5 align-middle leading-none">JATUH TEMPO</th>
+                            <th scope="col" class="px-2.5 py-3.5 align-middle leading-none">NOMINAL</th>
+                            <th scope="col" class="px-2.5 py-3.5 align-middle leading-none">STATUS</th>
+                            <th scope="col" class="px-2.5 py-3.5 text-right align-middle leading-none">TINDAKAN</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-neutral-200 text-stone-950">
+                    <tbody class="divide-y divide-neutral-200 border-b border-neutral-200 text-stone-950">
                         @forelse($tagihan as $index => $itemTagihan)
                             @php
                                 $penyewaan = $itemTagihan->penyewaan;
                                 $penghuni = $penyewaan?->penghuni;
                                 $kamar = $penyewaan?->kamar;
                                 $pembayaranMenunggu = $itemTagihan->pembayaran->firstWhere('status', 'menunggu');
+                                $hasPembayaran = $itemTagihan->pembayaran->isNotEmpty();
                                 $labelStatus = match ($itemTagihan->status_hitung) {
                                     'lunas' => 'Lunas',
                                     'menunggak' => 'Menunggak',
                                     'menunggu_verifikasi' => 'Menunggu Verifikasi',
                                     default => 'Belum Bayar',
                                 };
+                                $pillStatusLabel = match ($itemTagihan->status_hitung) {
+                                    'lunas' => 'LUNAS',
+                                    'menunggak' => 'MENUNGGAK',
+                                    'menunggu_verifikasi' => 'MENUNGGU VERIFIKASI',
+                                    default => 'BELUM BAYAR',
+                                };
                             @endphp
                             <tr class="transition hover:bg-neutral-50">
-                                <td class="px-2 py-3 text-center font-semibold text-neutral-500">{{ $tagihan->firstItem() + $index }}</td>
-                                <td class="px-2.5 py-3 whitespace-nowrap">
+                                <td class="px-2 py-3.5 text-center align-middle font-semibold text-neutral-500">{{ $tagihan->firstItem() + $index }}</td>
+                                <td class="px-2.5 py-3.5 align-middle whitespace-nowrap">
                                     <p class="font-medium">{{ $penghuni?->nama ?? 'Penghuni dihapus' }}</p>
                                     @if(!empty($penghuni?->kontak))
                                         <p class="mt-0.5 text-xs text-neutral-500">{{ $penghuni->kontak }}</p>
                                     @endif
                                 </td>
-                                <td class="px-2.5 py-3 whitespace-nowrap font-medium">{{ $kamar?->kode ?? '—' }}</td>
-                                <td class="px-2.5 py-3 whitespace-nowrap text-neutral-700">
+                                <td class="px-2.5 py-3.5 align-middle whitespace-nowrap font-medium">{{ $kamar?->kode ?? '—' }}</td>
+                                <td class="px-2.5 py-3.5 align-middle whitespace-nowrap text-neutral-700">
                                     {{ $itemTagihan->periode_mulai->locale('id')->translatedFormat('d M') }} – {{ $itemTagihan->periode_akhir->locale('id')->translatedFormat('d M Y') }}
                                 </td>
-                                <td class="px-2.5 py-3 whitespace-nowrap text-neutral-700">{{ $itemTagihan->jatuh_tempo->locale('id')->translatedFormat('d M Y') }}</td>
-                                <td class="px-2.5 py-3 whitespace-nowrap font-medium">Rp{{ number_format($itemTagihan->nominal ?? 0, 0, ',', '.') }}</td>
-                                <td class="px-2.5 py-3 whitespace-nowrap"><x-status-badge :status="$labelStatus" /></td>
-                                <td class="px-2.5 py-3 text-right">
+                                <td class="px-2.5 py-3.5 align-middle whitespace-nowrap text-neutral-700">{{ $itemTagihan->jatuh_tempo->locale('id')->translatedFormat('d M Y') }}</td>
+                                <td class="px-2.5 py-3.5 align-middle whitespace-nowrap font-medium">Rp{{ number_format($itemTagihan->nominal ?? 0, 0, ',', '.') }}</td>
+                                <td class="px-2.5 py-3.5 align-middle whitespace-nowrap"><x-status-badge :status="$labelStatus" /></td>
+                                <td class="px-2.5 py-3.5 align-middle text-right">
                                     <div class="flex items-center justify-end gap-1.5">
                                         <button type="button" aria-label="Lihat detail tagihan" title="Lihat detail"
                                                 data-penghuni="{{ $penghuni?->nama ?? 'Penghuni dihapus' }}"
+                                                data-kontak="{{ $penghuni?->kontak ?: '—' }}"
                                                 data-unit="{{ $kamar?->kode ?? '—' }}"
                                                 data-periode="{{ $itemTagihan->periode_mulai->locale('id')->translatedFormat('d M Y').' – '.$itemTagihan->periode_akhir->locale('id')->translatedFormat('d M Y') }}"
                                                 data-jatuh-tempo="{{ $itemTagihan->jatuh_tempo->locale('id')->translatedFormat('d M Y') }}"
                                                 data-nominal="Rp{{ number_format($itemTagihan->nominal ?? 0, 0, ',', '.') }}"
-                                                data-status="{{ $labelStatus }}"
+                                                data-status="{{ $itemTagihan->status_hitung }}"
+                                                data-status-label="{{ $pillStatusLabel }}"
+                                                data-has-pembayaran="{{ $hasPembayaran ? '1' : '0' }}"
                                                 data-delete-url="{{ route('tagihan.destroy', $itemTagihan) }}"
-                                                @click="selectedTagihan = { penghuni: $el.dataset.penghuni, unit: $el.dataset.unit, periode: $el.dataset.periode, jatuhTempo: $el.dataset.jatuhTempo, nominal: $el.dataset.nominal, status: $el.dataset.status, deleteUrl: $el.dataset.deleteUrl }"
-                                                class="flex h-8 w-8 items-center justify-center rounded-lg bg-[#B0B0B0] text-white shadow-sm transition hover:bg-neutral-500">
+                                                @click="selectedTagihan = {
+                                                    penghuni: $el.dataset.penghuni,
+                                                    kontak: $el.dataset.kontak,
+                                                    unit: $el.dataset.unit,
+                                                    periode: $el.dataset.periode,
+                                                    jatuhTempo: $el.dataset.jatuhTempo,
+                                                    nominal: $el.dataset.nominal,
+                                                    status: $el.dataset.status,
+                                                    statusLabel: $el.dataset.statusLabel,
+                                                    hasPembayaran: $el.dataset.hasPembayaran === '1',
+                                                    deleteUrl: $el.dataset.deleteUrl,
+                                                }"
+                                                class="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg bg-[#B0B0B0] text-white shadow-sm transition hover:bg-neutral-500">
                                             <svg class="h-4 w-4" viewBox="0 0 20 20" fill="none" aria-hidden="true">
                                                 <path d="M2.5 10s2.7-5 7.5-5 7.5 5 7.5 5-2.7 5-7.5 5-7.5-5-7.5-5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
                                                 <circle cx="10" cy="10" r="2" stroke="currentColor" stroke-width="1.6" />
@@ -235,7 +256,7 @@
                 </table>
             </div>
 
-            <div class="mt-4 flex flex-col gap-3 border-t border-neutral-200 pt-3 sm:flex-row sm:items-center sm:justify-between">
+            <div class="flex flex-col gap-3 pt-3 sm:flex-row sm:items-center sm:justify-between">
                 <p class="text-xs text-neutral-500">Menampilkan {{ $tagihan->count() }} dari {{ $tagihan->total() }} tagihan</p>
                 @if($tagihan->hasPages())
                     <nav aria-label="Pagination" class="flex items-center justify-end gap-1">
@@ -255,30 +276,112 @@
             </div>
         </section>
 
-        <div x-cloak x-show="selectedTagihan" x-transition.opacity @click.self="selectedTagihan = null" class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-            <section role="dialog" aria-modal="true" aria-labelledby="detail-tagihan-title" class="w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl">
-                <div class="flex items-start justify-between gap-4 border-b border-neutral-200 pb-4">
+        {{-- Modal Detail Tagihan --}}
+        <div
+            x-cloak
+            x-show="selectedTagihan"
+            x-transition.opacity
+            @click.self="selectedTagihan = null"
+            class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+        >
+            <section
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="detail-tagihan-title"
+                class="flex max-h-[92vh] w-full max-w-[520px] flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white p-4 shadow-2xl"
+            >
+                {{-- Header --}}
+                <div class="flex shrink-0 items-start justify-between gap-3 border-b border-neutral-200 px-2 pb-3 pt-1">
                     <div>
-                        <h2 id="detail-tagihan-title" class="font-display text-xl font-semibold text-stone-950">Detail Tagihan</h2>
-                        <p class="mt-1 text-sm text-neutral-500" x-text="selectedTagihan?.penghuni"></p>
+                        <h2 id="detail-tagihan-title" class="font-display text-lg font-semibold leading-tight text-stone-950">
+                            Detail Tagihan
+                        </h2>
+                        <p class="mt-0.5 font-sans text-xs font-normal text-neutral-500">
+                            Detail tagihan
+                        </p>
                     </div>
-                    <button type="button" @click="selectedTagihan = null" aria-label="Tutup detail" class="flex h-8 w-8 items-center justify-center rounded-full text-xl text-neutral-600 hover:bg-neutral-100">&times;</button>
+                    <button
+                        type="button"
+                        @click="selectedTagihan = null"
+                        aria-label="Tutup detail tagihan"
+                        class="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-neutral-700 transition hover:bg-neutral-100"
+                    >
+                        <svg class="h-4 w-4" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                            <path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                        </svg>
+                    </button>
                 </div>
-                <dl class="grid grid-cols-2 gap-4 py-5 text-sm">
-                    <div><dt class="text-xs text-neutral-500">Unit</dt><dd class="mt-1 font-medium" x-text="selectedTagihan?.unit"></dd></div>
-                    <div><dt class="text-xs text-neutral-500">Nominal</dt><dd class="mt-1 font-medium" x-text="selectedTagihan?.nominal"></dd></div>
-                    <div><dt class="text-xs text-neutral-500">Periode</dt><dd class="mt-1 font-medium" x-text="selectedTagihan?.periode"></dd></div>
-                    <div><dt class="text-xs text-neutral-500">Jatuh tempo</dt><dd class="mt-1 font-medium" x-text="selectedTagihan?.jatuhTempo"></dd></div>
-                    <div><dt class="text-xs text-neutral-500">Status</dt><dd class="mt-1 font-semibold" x-text="selectedTagihan?.status"></dd></div>
-                </dl>
-                <div class="flex justify-between gap-3 border-t border-neutral-200 pt-4">
-                    <form :action="selectedTagihan?.deleteUrl" method="POST" onsubmit="return confirm('Hapus tagihan ini?')">
-                        @csrf
-                        @method('DELETE')
-                        <button type="submit" class="rounded-full border border-red-200 px-4 py-2 text-sm font-medium text-red-700 hover:bg-red-50">Hapus tagihan</button>
-                    </form>
-                    <button type="button" @click="selectedTagihan = null" class="rounded-full bg-black px-5 py-2 text-sm font-medium text-white hover:bg-neutral-800">Tutup</button>
+
+                {{-- Isi modal --}}
+                <div class="min-h-0 flex-1 overflow-y-auto pt-3">
+                    {{-- STATUS --}}
+                    <div class="border-b border-neutral-200 px-2 pb-3">
+                        <p class="font-sans text-xs font-semibold uppercase tracking-wide text-neutral-500">STATUS</p>
+                        <div
+                            :data-status-detail-tagihan="selectedTagihan?.status || ''"
+                            class="mt-2 flex h-7 w-full items-center justify-center rounded-full px-3 font-sans text-[11px] font-bold tracking-wide"
+                            :class="{
+                                'bg-emerald-300 text-emerald-800': selectedTagihan?.status === 'lunas',
+                                'bg-amber-100 text-yellow-800': selectedTagihan?.status === 'menunggu_verifikasi',
+                                'bg-rose-100 text-rose-700': selectedTagihan?.status === 'menunggak',
+                                'bg-neutral-200 text-neutral-700': !['lunas', 'menunggu_verifikasi', 'menunggak'].includes(selectedTagihan?.status),
+                            }"
+                            x-text="selectedTagihan?.statusLabel || '—'"
+                        ></div>
+                    </div>
+
+                    {{-- NAMA & NOMOR HP --}}
+                    <div class="grid grid-cols-1 gap-3 border-b border-neutral-200 px-2 py-2.5 sm:grid-cols-2 sm:gap-6">
+                        <div>
+                            <p class="font-sans text-xs font-semibold uppercase tracking-wide text-neutral-500">NAMA</p>
+                            <p class="mt-1.5 font-sans text-sm font-semibold text-black" x-text="selectedTagihan?.penghuni || '—'"></p>
+                        </div>
+                        <div>
+                            <p class="font-sans text-xs font-semibold uppercase tracking-wide text-neutral-500">NOMOR HP</p>
+                            <p class="mt-1.5 font-sans text-sm font-semibold tabular-nums text-black" x-text="selectedTagihan?.kontak || '—'"></p>
+                        </div>
+                    </div>
+
+                    {{-- UNIT & NOMINAL --}}
+                    <div class="grid grid-cols-1 gap-3 border-b border-neutral-200 px-2 py-2.5 sm:grid-cols-2 sm:gap-6">
+                        <div>
+                            <p class="font-sans text-xs font-semibold uppercase tracking-wide text-neutral-500">UNIT</p>
+                            <p class="mt-1.5 font-sans text-sm font-semibold text-black" x-text="selectedTagihan?.unit || '—'"></p>
+                        </div>
+                        <div>
+                            <p class="font-sans text-xs font-semibold uppercase tracking-wide text-neutral-500">NOMINAL</p>
+                            <p class="mt-1.5 font-sans text-sm font-semibold text-black" x-text="selectedTagihan?.nominal || '—'"></p>
+                        </div>
+                    </div>
+
+                    {{-- PERIODE & JATUH TEMPO --}}
+                    <div class="grid grid-cols-1 gap-3 px-2 pb-2 pt-2.5 sm:grid-cols-2 sm:gap-6">
+                        <div>
+                            <p class="font-sans text-xs font-semibold uppercase tracking-wide text-neutral-500">PERIODE</p>
+                            <p class="mt-1.5 font-sans text-sm font-semibold text-black" x-text="selectedTagihan?.periode || '—'"></p>
+                        </div>
+                        <div>
+                            <p class="font-sans text-xs font-semibold uppercase tracking-wide text-neutral-500">JATUH TEMPO</p>
+                            <p class="mt-1.5 font-sans text-sm font-semibold text-black" x-text="selectedTagihan?.jatuhTempo || '—'"></p>
+                        </div>
+                    </div>
                 </div>
+
+                {{-- Footer kondisional: HANYA tampil jika belum ada pembayaran & bukan lunas/menunggu_verifikasi --}}
+                <template x-if="selectedTagihan && !selectedTagihan.hasPembayaran && !['lunas', 'menunggu_verifikasi'].includes(selectedTagihan.status)">
+                    <div class="mt-2 flex shrink-0 justify-end border-t border-neutral-200 px-2 pt-3">
+                        <form :action="selectedTagihan?.deleteUrl" method="POST" onsubmit="return confirm('Hapus tagihan ini?')">
+                            @csrf
+                            @method('DELETE')
+                            <button
+                                type="submit"
+                                class="inline-flex h-9 cursor-pointer items-center justify-center rounded-full border border-rose-200 bg-white px-4 font-sans text-xs font-semibold text-rose-600 transition hover:bg-rose-50"
+                            >
+                                Hapus tagihan
+                            </button>
+                        </form>
+                    </div>
+                </template>
             </section>
         </div>
     </div>

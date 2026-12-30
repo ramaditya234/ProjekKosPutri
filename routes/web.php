@@ -27,7 +27,7 @@ Route::middleware(['auth', RequireKosRole::class.':admin'])->group(function (): 
     Route::delete('penghuni/{penghuni}/lepas-akun', [PenghuniController::class, 'lepasAkun'])->name('penghuni.lepas-akun');
 
     // Penyewaan — aksi tulis (UC-04)
-    Route::resource('penyewaan', PenyewaanController::class)->only(['create', 'store', 'destroy']);
+    Route::resource('penyewaan', PenyewaanController::class)->only(['create', 'store', 'edit', 'update', 'destroy']);
     Route::patch('penyewaan/{penyewaan}/selesaikan', [PenyewaanController::class, 'selesaikan'])->name('penyewaan.selesaikan');
 
     // Tagihan (UC-05) — tagihan.wa wajib tetap di admin meski memakai method GET
