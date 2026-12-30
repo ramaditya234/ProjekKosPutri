@@ -49,7 +49,7 @@
                                 <path d="m13 13 4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
                             </svg>
                             <input id="q" name="q" type="search" value="{{ $search }}" placeholder="Cari nama penghuni"
-                                   class="h-9 w-full rounded-full border border-black/20 bg-white pl-9 pr-3.5 text-sm outline-none transition placeholder:text-neutral-400 focus:border-stone-700 focus:ring-2 focus:ring-stone-200 sm:w-48">
+                                   class="h-9 w-full rounded-full border border-black/20 bg-white pl-9 pr-3.5 text-sm outline-none transition placeholder:text-neutral-400 focus:border-stone-700 focus:ring-2 focus:ring-stone-200 sm:w-56">
                         </div>
 
                         <label id="status-label" class="sr-only">Filter status penghuni</label>
@@ -120,7 +120,7 @@
             @if(session('success'))
                 <div class="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{{ session('success') }}</div>
             @endif
-            @if($errors->any() && old('form_modal') !== 'tambah-penghuni')
+            @if($errors->any() && !in_array(old('form_modal'), ['tambah-penghuni', 'edit-penghuni'], true))
                 <div class="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
                     <ul class="list-inside list-disc space-y-1">
                         @foreach($errors->all() as $error)
@@ -134,17 +134,17 @@
                 <table class="w-full min-w-[740px] border-collapse text-left text-sm">
                     <thead>
                         <tr class="border-y border-neutral-200 text-xs font-semibold tracking-wide text-neutral-500">
-                            <th scope="col" class="w-10 px-2 py-3 text-center">NO</th>
-                            <th scope="col" class="px-2.5 py-3">PENYEWA</th>
-                            <th scope="col" class="px-2.5 py-3">UNIT</th>
-                            <th scope="col" class="px-2.5 py-3">KELAS KAMAR</th>
-                            <th scope="col" class="px-2.5 py-3">WHATSAPP</th>
-                            <th scope="col" class="px-2.5 py-3">PERIODE SEWA</th>
-                            <th scope="col" class="px-2.5 py-3">STATUS</th>
-                            <th scope="col" class="px-2.5 py-3 text-right">TINDAKAN</th>
+                            <th scope="col" class="w-10 px-2 py-3.5 text-center align-middle leading-none">NO</th>
+                            <th scope="col" class="px-2.5 py-3.5 align-middle leading-none">PENYEWA</th>
+                            <th scope="col" class="px-2.5 py-3.5 align-middle leading-none">UNIT</th>
+                            <th scope="col" class="px-2.5 py-3.5 align-middle leading-none">KELAS KAMAR</th>
+                            <th scope="col" class="px-2.5 py-3.5 align-middle leading-none">WHATSAPP</th>
+                            <th scope="col" class="px-2.5 py-3.5 align-middle leading-none">PERIODE SEWA</th>
+                            <th scope="col" class="px-2.5 py-3.5 align-middle leading-none">STATUS</th>
+                            <th scope="col" class="px-2.5 py-3.5 text-right align-middle leading-none">TINDAKAN</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-neutral-200 text-stone-950">
+                    <tbody class="divide-y divide-neutral-200 border-b border-neutral-200 text-stone-950">
                         @forelse($penghuni as $index => $itemPenghuni)
                             @php
                                 $sewaAktif = $itemPenghuni->penyewaanAktif;
@@ -174,30 +174,30 @@
                                     : $kontak;
                             @endphp
                             <tr class="transition hover:bg-neutral-50">
-                                <td class="px-2 py-3 text-center font-semibold text-neutral-500">{{ $penghuni->firstItem() + $index }}</td>
-                                <td class="px-2.5 py-3 whitespace-nowrap">
+                                <td class="px-2 py-3.5 text-center align-middle font-semibold text-neutral-500">{{ $penghuni->firstItem() + $index }}</td>
+                                <td class="px-2.5 py-3.5 align-middle whitespace-nowrap">
                                     <p class="font-medium">{{ $itemPenghuni->nama }}</p>
                                     <p class="mt-0.5 text-xs text-neutral-500">{{ $itemPenghuni->nik ?? 'NIK belum diisi' }}</p>
                                 </td>
-                                <td class="px-2.5 py-3 whitespace-nowrap font-medium">{{ $sewaTampil?->kamar?->kode ?? '—' }}</td>
-                                <td class="px-2.5 py-3 whitespace-nowrap text-xs text-neutral-700">
+                                <td class="px-2.5 py-3.5 align-middle whitespace-nowrap font-medium">{{ $sewaTampil?->kamar?->kode ?? '—' }}</td>
+                                <td class="px-2.5 py-3.5 align-middle whitespace-nowrap text-xs text-neutral-700">
                                     <p>{{ $sewaTampil?->kamar?->kelasKamar?->nama ?? '—' }}</p>
                                     @if($sewaTampil?->kamar?->kelasKamar?->ukuran)
                                         <p class="mt-0.5 text-neutral-500">{{ $sewaTampil->kamar->kelasKamar->ukuran }}</p>
                                     @endif
                                 </td>
-                                <td class="px-2.5 py-3 whitespace-nowrap text-neutral-700" title="{{ $kontak }}">{{ $kontakTampil }}</td>
-                                <td class="px-2.5 py-3 whitespace-nowrap text-neutral-700">
+                                <td class="px-2.5 py-3.5 align-middle whitespace-nowrap text-neutral-700" title="{{ $kontak }}">{{ $kontakTampil }}</td>
+                                <td class="px-2.5 py-3.5 align-middle whitespace-nowrap text-neutral-700">
                                     @if($sewaTampil)
                                         {{ $sewaTampil->mulai->locale('id')->translatedFormat('d M') }} – {{ $tanggalAkhir->locale('id')->translatedFormat('d M Y') }}
                                     @else
                                         —
                                     @endif
                                 </td>
-                                <td class="px-2.5 py-3 whitespace-nowrap">
+                                <td class="px-2.5 py-3.5 align-middle whitespace-nowrap">
                                     <span class="inline-flex rounded-full px-2.5 py-1 text-xs font-bold {{ $kelasStatus }}">{{ $labelStatus }}</span>
                                 </td>
-                                <td class="px-2.5 py-3 text-right">
+                                <td class="px-2.5 py-3.5 align-middle text-right">
                                     <div class="flex items-center justify-end gap-1.5">
                                         <button
                                             type="button"
@@ -211,6 +211,8 @@
                                             data-pekerjaan="{{ $itemPenghuni->pekerjaan }}"
                                             data-kontak-darurat="{{ $itemPenghuni->kontak_darurat }}"
                                             data-akun="{{ $itemPenghuni->user?->email }}"
+                                            data-akun-nama="{{ $itemPenghuni->user?->nama }}"
+                                            data-user-id="{{ $itemPenghuni->user?->id }}"
                                             data-foto="{{ $itemPenghuni->foto_ktp ? asset('storage/'.$itemPenghuni->foto_ktp) : '' }}"
                                             data-unit="{{ $sewaTampil?->kamar?->kode ?? '—' }}"
                                             data-kelas="{{ $sewaTampil?->kamar?->kelasKamar?->nama ?? '—' }}"
@@ -225,6 +227,8 @@
                                                 pekerjaan: $el.dataset.pekerjaan,
                                                 kontakDarurat: $el.dataset.kontakDarurat,
                                                 akun: $el.dataset.akun,
+                                                akunNama: $el.dataset.akunNama,
+                                                userId: $el.dataset.userId,
                                                 foto: $el.dataset.foto,
                                                 unit: $el.dataset.unit,
                                                 kelas: $el.dataset.kelas,
@@ -238,12 +242,45 @@
                                                 <circle cx="10" cy="10" r="2" stroke="currentColor" stroke-width="1.6" />
                                             </svg>
                                         </button>
-                                        <a href="{{ route('penghuni.edit', $itemPenghuni) }}" aria-label="Edit {{ $itemPenghuni->nama }}" title="Edit penghuni" class="flex h-8 w-8 items-center justify-center rounded-lg bg-black text-white shadow-sm transition hover:bg-neutral-800">
+                                        <button
+                                            type="button"
+                                            aria-label="Edit {{ $itemPenghuni->nama }}"
+                                            title="Edit penghuni"
+                                            data-id="{{ $itemPenghuni->id }}"
+                                            data-update-url="{{ route('penghuni.update', $itemPenghuni) }}"
+                                            data-nama="{{ $itemPenghuni->nama }}"
+                                            data-nik="{{ $itemPenghuni->nik }}"
+                                            data-kontak-darurat="{{ $itemPenghuni->kontak_darurat }}"
+                                            data-kontak="{{ $itemPenghuni->kontak }}"
+                                            data-pekerjaan="{{ $itemPenghuni->pekerjaan }}"
+                                            data-alamat="{{ $itemPenghuni->alamat }}"
+                                            data-user-id="{{ $itemPenghuni->user?->id }}"
+                                            data-akun-nama="{{ $itemPenghuni->user?->nama }}"
+                                            data-akun-email="{{ $itemPenghuni->user?->email }}"
+                                            data-foto="{{ $itemPenghuni->foto_ktp ? asset('storage/'.$itemPenghuni->foto_ktp) : '' }}"
+                                            data-has-penyewaan="{{ $sewaTampil ? '1' : '0' }}"
+                                            @click="$dispatch('open-edit-penghuni', {
+                                                id: Number($el.dataset.id),
+                                                update_url: $el.dataset.updateUrl,
+                                                nama: $el.dataset.nama || '',
+                                                nik: $el.dataset.nik || '',
+                                                kontak_darurat: $el.dataset.kontakDarurat || '',
+                                                kontak: $el.dataset.kontak || '',
+                                                pekerjaan: $el.dataset.pekerjaan || '',
+                                                alamat: $el.dataset.alamat || '',
+                                                user_id: $el.dataset.userId || '',
+                                                akun_nama: $el.dataset.akunNama || '',
+                                                akun_email: $el.dataset.akunEmail || '',
+                                                foto: $el.dataset.foto || '',
+                                                has_penyewaan: $el.dataset.hasPenyewaan === '1',
+                                            })"
+                                            class="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg bg-black text-white shadow-sm transition hover:bg-neutral-800"
+                                        >
                                             <svg class="h-4 w-4" viewBox="0 0 20 20" fill="none" aria-hidden="true">
                                                 <path d="M5 2.8h6l4 4v5.1M11 2.8v4h4M5 2.8v14.4h4.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
                                                 <path d="m10.4 15.9 4.7-4.7a1.4 1.4 0 0 1 2 2l-4.7 4.7-2.7.7.7-2.7Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
                                             </svg>
-                                        </a>
+                                        </button>
                                         @if($sewaAktif)
                                             <form action="{{ route('penyewaan.selesaikan', $sewaAktif) }}" method="POST" onsubmit="return confirm('Selesaikan penyewaan {{ $itemPenghuni->nama }}?')">
                                                 @csrf
@@ -276,7 +313,7 @@
                 </table>
             </div>
 
-            <div class="mt-4 flex flex-col gap-3 border-t border-neutral-200 pt-3 sm:flex-row sm:items-center sm:justify-between">
+            <div class="flex flex-col gap-3 pt-3 sm:flex-row sm:items-center sm:justify-between">
                 <p class="text-xs text-neutral-500">Menampilkan {{ $penghuni->count() }} dari {{ $penghuni->total() }} penghuni</p>
                 @if($penghuni->hasPages())
                     <nav aria-label="Pagination" class="flex items-center justify-end gap-1">
@@ -296,6 +333,7 @@
             </div>
         </section>
 
+        {{-- Modal Detail Profil (Read-Only) --}}
         <div
             x-cloak
             x-show="selectedPenghuni"
@@ -307,10 +345,10 @@
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="detail-penghuni-title"
-                class="flex max-h-[92vh] w-full max-w-[520px] flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white p-4 shadow-2xl"
+                class="flex max-h-[90vh] w-full max-w-[576px] flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white p-4 shadow-2xl"
             >
                 {{-- Header --}}
-                <div class="flex shrink-0 items-start justify-between gap-3 border-b border-neutral-200 px-2 pb-3 pt-1">
+                <div class="flex shrink-0 items-start justify-between gap-3 border-b border-neutral-200 px-2 pb-2.5 pt-0.5">
                     <div>
                         <h2 id="detail-penghuni-title" class="font-display text-lg font-semibold leading-tight text-stone-950">
                             Detail Profil
@@ -323,7 +361,7 @@
                         type="button"
                         @click="selectedPenghuni = null"
                         aria-label="Tutup detail"
-                        class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-neutral-700 transition hover:bg-neutral-100"
+                        class="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-neutral-700 transition hover:bg-neutral-100"
                     >
                         <svg class="h-4 w-4" viewBox="0 0 20 20" fill="none" aria-hidden="true">
                             <path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
@@ -332,13 +370,13 @@
                 </div>
 
                 {{-- Isi modal --}}
-                <div class="min-h-0 flex-1 overflow-y-auto pt-3">
-                    {{-- STATUS --}}
-                    <div class="border-b border-neutral-200 px-2 pb-3">
-                        <p class="font-sans text-[11px] font-semibold tracking-wide text-neutral-500">STATUS</p>
+                <div class="min-h-0 flex-1 overflow-y-auto pt-2.5">
+                    {{-- 1. STATUS --}}
+                    <div class="border-b border-neutral-200 px-2 pb-2.5">
+                        <p class="font-sans text-xs font-semibold uppercase tracking-wide text-neutral-500">STATUS</p>
                         <div
                             :data-status-detail-penyewa="(selectedPenghuni?.status || '').toLowerCase()"
-                            class="mt-2 flex h-7 w-full items-center justify-center rounded-full px-3 font-sans text-[11px] font-bold tracking-wide"
+                            class="mt-1.5 flex h-7 w-full items-center justify-center rounded-full px-3 font-sans text-[11px] font-bold tracking-wide"
                             :class="{
                                 'bg-[#FFF7CC] text-[#633D2F]': selectedPenghuni?.status === 'AKAN HABIS',
                                 'bg-[#6EFFA8] text-[#064E3B]': selectedPenghuni?.status === 'AKTIF',
@@ -349,124 +387,70 @@
                         ></div>
                     </div>
 
-                    {{-- NAMA --}}
-                    <div class="border-b border-neutral-200 px-2 py-2.5">
-                        <p class="font-sans text-[11px] font-semibold tracking-wide text-neutral-500">NAMA</p>
-                        <p class="mt-1.5 font-sans text-sm font-semibold text-black" x-text="selectedPenghuni?.nama || '—'"></p>
-                    </div>
-
-                    {{-- NIK --}}
-                    <div class="border-b border-neutral-200 px-2 py-2.5">
-                        <p class="font-sans text-[11px] font-semibold tracking-wide text-neutral-500">NIK</p>
-                        <p class="mt-1.5 font-sans text-sm font-semibold tabular-nums text-black" x-text="selectedPenghuni?.nik || '—'"></p>
-                    </div>
-
-                    {{-- KELAS KAMAR --}}
-                    <div class="border-b border-neutral-200 px-2 py-2.5">
-                        <p class="font-sans text-[11px] font-semibold tracking-wide text-neutral-500">KELAS KAMAR</p>
-                        <p class="mt-1.5 font-sans text-sm font-semibold text-black" x-text="selectedPenghuni?.kelas || '—'"></p>
-                    </div>
-
-                    {{-- NOMOR WHATSAPP & PEKERJAAN/KAMPUS --}}
-                    <div class="grid grid-cols-1 gap-3 border-b border-neutral-200 px-2 py-2.5 sm:grid-cols-2 sm:gap-6">
+                    {{-- 2. NAMA & NIK --}}
+                    <div class="grid grid-cols-1 gap-3 border-b border-neutral-200 px-2 py-2 sm:grid-cols-2 sm:gap-6">
                         <div>
-                            <p class="font-sans text-[11px] font-semibold tracking-wide text-neutral-500">NOMOR WHATSAPP</p>
-                            <p class="mt-1.5 font-sans text-sm font-semibold tabular-nums text-black" x-text="selectedPenghuni?.kontak || '—'"></p>
+                            <p class="font-sans text-xs font-semibold uppercase tracking-wide text-neutral-500">NAMA</p>
+                            <p class="mt-1 font-sans text-sm font-semibold text-black" x-text="selectedPenghuni?.nama || '—'"></p>
                         </div>
                         <div>
-                            <p class="font-sans text-[11px] font-semibold tracking-wide text-neutral-500">PEKERJAAN/KAMPUS</p>
-                            <p class="mt-1.5 font-sans text-sm font-semibold text-black" x-text="selectedPenghuni?.pekerjaan || '—'"></p>
+                            <p class="font-sans text-xs font-semibold uppercase tracking-wide text-neutral-500">NIK</p>
+                            <p class="mt-1 font-sans text-sm font-semibold tabular-nums text-black" x-text="selectedPenghuni?.nik || '—'"></p>
                         </div>
                     </div>
 
-                    {{-- FOTO KTP --}}
-                    <div class="px-2 pb-2 pt-3">
-                        <h3 class="text-center font-display text-sm font-semibold text-black">Foto KTP</h3>
-                        <div class="mt-2 flex h-44 w-full flex-col items-center justify-center overflow-hidden rounded-2xl border border-neutral-200 bg-neutral-50 px-4 py-3">
-                            <template x-if="selectedPenghuni?.foto">
-                                <div class="flex h-full w-full flex-col items-center justify-center gap-2">
-                                    <img
-                                        :src="selectedPenghuni.foto"
-                                        :alt="'Foto KTP ' + (selectedPenghuni?.nama || 'penghuni')"
-                                        class="max-h-28 w-auto rounded-lg object-contain"
-                                    >
-                                    <a
-                                        :href="selectedPenghuni.foto"
-                                        target="_blank"
-                                        rel="noopener"
-                                        class="font-sans text-xs font-medium text-black underline underline-offset-2 transition hover:text-neutral-600"
-                                    >
-                                        Lihat ukuran penuh
-                                    </a>
-                                </div>
-                            </template>
+                    {{-- 3. UNIT & KELAS --}}
+                    <div class="border-b border-neutral-200 px-2 py-2">
+                        <p class="font-sans text-xs font-semibold uppercase tracking-wide text-neutral-500">UNIT &amp; KELAS</p>
+                        <p
+                            class="mt-1 font-sans text-sm font-semibold text-black"
+                            x-text="[selectedPenghuni?.unit, selectedPenghuni?.kelas].map(v => (v || '').trim()).filter(v => v && v !== '—' && v !== '-').join(' · ') || '—'"
+                        ></p>
+                    </div>
 
-                            <template x-if="!selectedPenghuni?.foto">
-                                <div class="text-center">
-                                    <p class="font-sans text-sm font-semibold text-black">Foto KTP</p>
-                                    <p class="mt-1 font-sans text-xs font-normal text-neutral-500">
-                                        Belum ada foto KTP yang diunggah
-                                    </p>
-                                </div>
-                            </template>
+                    {{-- 4. NOMOR WHATSAPP & PEKERJAAN / KAMPUS --}}
+                    <div class="grid grid-cols-1 gap-3 border-b border-neutral-200 px-2 py-2 sm:grid-cols-2 sm:gap-6">
+                        <div>
+                            <p class="font-sans text-xs font-semibold uppercase tracking-wide text-neutral-500">NOMOR WHATSAPP</p>
+                            <p class="mt-1 font-sans text-sm font-semibold tabular-nums text-black" x-text="selectedPenghuni?.kontak || '—'"></p>
+                        </div>
+                        <div>
+                            <p class="font-sans text-xs font-semibold uppercase tracking-wide text-neutral-500">PEKERJAAN / KAMPUS</p>
+                            <p class="mt-1 font-sans text-sm font-semibold text-black" x-text="selectedPenghuni?.pekerjaan || '—'"></p>
                         </div>
                     </div>
-                </div>
 
-                {{-- Footer ringkas --}}
-                <div class="mt-2 flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-neutral-200 px-2 pt-3">
-                    <div class="flex flex-wrap items-center gap-2">
-                        <a
-                            :href="'{{ route('penghuni.edit', ['penghuni' => '__PENGHUNI__']) }}'.replace('__PENGHUNI__', selectedPenghuni?.id ?? '')"
-                            class="inline-flex h-8 items-center justify-center rounded-full border border-neutral-300 bg-white px-3.5 text-xs font-medium text-stone-800 transition hover:bg-neutral-50"
-                        >
-                            Edit
-                        </a>
+                    {{-- 5. FOTO KTP --}}
+                    <div class="px-2 pb-1 pt-2.5">
+                        <p class="font-sans text-xs font-semibold uppercase tracking-wide text-neutral-500">FOTO KTP</p>
 
-                        <form
-                            x-show="selectedPenghuni?.akun"
-                            :action="'{{ route('penghuni.lepas-akun', ['penghuni' => '__PENGHUNI__']) }}'.replace('__PENGHUNI__', selectedPenghuni?.id ?? '')"
-                            method="POST"
-                            onsubmit="return confirm('Lepas tautan akun dari penghuni ini?')"
-                        >
-                            @csrf
-                            @method('DELETE')
-                            <button type="submit" class="inline-flex h-8 items-center rounded-full border border-neutral-300 px-3.5 text-xs font-medium text-stone-700 transition hover:bg-neutral-50">
-                                Lepas akun
-                            </button>
-                        </form>
+                        <template x-if="selectedPenghuni?.foto">
+                            <div class="mt-2 flex w-full flex-col items-center justify-center gap-2 overflow-hidden rounded-2xl border border-neutral-200 bg-neutral-50 px-4 py-3">
+                                <img
+                                    :src="selectedPenghuni.foto"
+                                    :alt="'Foto KTP ' + (selectedPenghuni?.nama || 'penghuni')"
+                                    class="max-h-40 w-auto rounded-lg object-contain"
+                                >
+                                <a
+                                    :href="selectedPenghuni.foto"
+                                    target="_blank"
+                                    rel="noopener"
+                                    class="font-sans text-xs font-medium text-black underline underline-offset-2 transition hover:text-neutral-600"
+                                >
+                                    Lihat ukuran penuh
+                                </a>
+                            </div>
+                        </template>
 
-                        <form
-                            x-show="!selectedPenghuni?.akun && {{ $akunTersedia->isNotEmpty() ? 'true' : 'false' }}"
-                            :action="'{{ route('penghuni.hubungkan-akun', ['penghuni' => '__PENGHUNI__']) }}'.replace('__PENGHUNI__', selectedPenghuni?.id ?? '')"
-                            method="POST"
-                            class="flex flex-wrap items-center gap-1.5"
-                        >
-                            @csrf
-                            <select name="user_id" required class="h-8 max-w-40 rounded-full border border-neutral-300 bg-white px-3 text-xs">
-                                <option value="">Pilih akun</option>
-                                @foreach($akunTersedia as $akun)
-                                    <option value="{{ $akun->id }}">{{ $akun->email }}</option>
-                                @endforeach
-                            </select>
-                            <button type="submit" class="inline-flex h-8 items-center rounded-full bg-black px-3.5 text-xs font-medium text-white transition hover:bg-neutral-800">
-                                Hubungkan
-                            </button>
-                        </form>
-
-                        <form
-                            :action="'{{ route('penghuni.destroy', ['penghuni' => '__PENGHUNI__']) }}'.replace('__PENGHUNI__', selectedPenghuni?.id ?? '')"
-                            method="POST"
-                            onsubmit="return confirm('Hapus data penghuni ini?')"
-                        >
-                            @csrf
-                            @method('DELETE')
-                            <button type="submit" class="inline-flex h-8 items-center rounded-full border border-red-200 px-3.5 text-xs font-medium text-red-700 transition hover:bg-red-50">
-                                Hapus
-                            </button>
-                        </form>
+                        <template x-if="!selectedPenghuni?.foto">
+                            <div class="mt-2 flex w-full flex-col items-center justify-center rounded-2xl border border-neutral-200 bg-neutral-50 px-4 py-6 text-center">
+                                <p class="font-sans text-sm font-semibold text-black">Foto KTP</p>
+                                <p class="mt-0.5 font-sans text-xs font-normal text-neutral-500">
+                                    Belum ada foto KTP yang diunggah
+                                </p>
+                            </div>
+                        </template>
                     </div>
-                    <button type="button" @click="selectedPenghuni = null" class="rounded-full bg-black px-5 py-2 text-sm font-medium text-white hover:bg-neutral-800">Tutup</button>
                 </div>
             </section>
         </div>
@@ -645,6 +629,329 @@
                         </button>
                     </footer>
                 </form>
+            </section>
+        </div>
+
+        @php
+            $bukaModalEditPenghuni = session('open_modal') === 'edit-penghuni'
+                || ($errors->any() && old('form_modal') === 'edit-penghuni');
+            $editPenghuniInitial = $editPenghuniFallback ?? [
+                'id' => null,
+                'update_url' => '',
+                'nama' => '',
+                'nik' => '',
+                'kontak_darurat' => '',
+                'kontak' => '',
+                'pekerjaan' => '',
+                'alamat' => '',
+                'user_id' => '',
+                'akun_nama' => '',
+                'akun_email' => '',
+                'foto' => '',
+                'has_penyewaan' => false,
+            ];
+            $matchedEditItem = !empty($editPenghuniInitial['id'])
+                ? $penghuni->getCollection()->firstWhere('id', (int) $editPenghuniInitial['id'])
+                : null;
+            $editPenghuniInitial['has_penyewaan'] = $matchedEditItem
+                ? ($matchedEditItem->penyewaanAktif !== null || $matchedEditItem->penyewaanTerbaru !== null)
+                : (bool) ($editPenghuniInitial['has_penyewaan'] ?? false);
+
+            if ($bukaModalEditPenghuni && old('form_modal') === 'edit-penghuni') {
+                $editPenghuniInitial['nama'] = old('nama', $editPenghuniInitial['nama']);
+                $editPenghuniInitial['nik'] = old('nik', $editPenghuniInitial['nik']);
+                $editPenghuniInitial['kontak_darurat'] = old('kontak_darurat', $editPenghuniInitial['kontak_darurat']);
+                $editPenghuniInitial['kontak'] = old('kontak', $editPenghuniInitial['kontak']);
+                $editPenghuniInitial['pekerjaan'] = old('pekerjaan', $editPenghuniInitial['pekerjaan']);
+                $editPenghuniInitial['alamat'] = old('alamat', $editPenghuniInitial['alamat']);
+            }
+        @endphp
+        <div
+            x-data="{
+                show: @js($bukaModalEditPenghuni),
+                editPenghuni: @js($editPenghuniInitial),
+                previewUrl: '',
+                previewName: '',
+                openEdit(data) {
+                    if (this.previewUrl) {
+                        URL.revokeObjectURL(this.previewUrl);
+                    }
+                    this.previewUrl = '';
+                    this.previewName = '';
+                    if (this.$refs.editKtpFile) {
+                        this.$refs.editKtpFile.value = '';
+                    }
+                    this.editPenghuni = {
+                        ...data,
+                        user_id: data.user_id ? String(data.user_id) : '',
+                        has_penyewaan: Boolean(data.has_penyewaan),
+                    };
+                    this.show = true;
+                },
+                close() {
+                    this.show = false;
+                },
+                previewFile(event) {
+                    const file = event.target.files?.[0];
+                    if (!file) {
+                        return;
+                    }
+                    if (this.previewUrl) {
+                        URL.revokeObjectURL(this.previewUrl);
+                    }
+                    this.previewUrl = URL.createObjectURL(file);
+                    this.previewName = file.name;
+                },
+            }"
+            x-init="
+                $watch('show', value => document.body.classList.toggle('overflow-hidden', value));
+                if (show) { document.body.classList.add('overflow-hidden'); }
+            "
+            x-on:open-edit-penghuni.window="openEdit($event.detail)"
+            x-on:keydown.escape.window="if (show) close()"
+            x-cloak
+            x-show="show"
+            x-transition.opacity
+            @click.self="close()"
+            class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-3 sm:p-6"
+        >
+            <section
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="edit-penghuni-title"
+                class="flex max-h-[90vh] w-full max-w-[680px] flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-2xl"
+            >
+                <header class="flex shrink-0 items-start justify-between gap-4 border-b border-neutral-200 bg-white px-5 py-4 sm:px-6">
+                    <div>
+                        <h2 id="edit-penghuni-title" class="font-display text-lg font-semibold text-stone-950">Edit Penghuni</h2>
+                        <p class="mt-0.5 text-xs text-neutral-500">Perbarui biodata penghuni kos.</p>
+                    </div>
+                    <button
+                        type="button"
+                        @click="close()"
+                        aria-label="Tutup modal edit penghuni"
+                        class="-mr-1 -mt-1 inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-xl leading-none text-neutral-600 transition hover:bg-neutral-100 hover:text-black focus:outline-none focus:ring-2 focus:ring-neutral-300"
+                    >
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </header>
+
+                <div class="min-h-0 flex-1 space-y-4 overflow-y-auto px-5 py-4 sm:px-6">
+                    {{-- Form Utama: Update Biodata Penghuni (penghuni.update) --}}
+                    <form id="form-edit-penghuni" :action="editPenghuni.update_url" method="POST" enctype="multipart/form-data" class="space-y-3">
+                        @csrf
+                        @method('PUT')
+                        <input type="hidden" name="form_modal" value="edit-penghuni">
+                        <input type="hidden" name="edit_penghuni_id" :value="editPenghuni.id">
+
+                        @if($bukaModalEditPenghuni && $errors->any())
+                            <div class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800" role="alert">
+                                <ul class="list-inside list-disc space-y-1">
+                                    @foreach($errors->all() as $error)
+                                        <li>{{ $error }}</li>
+                                    @endforeach
+                                </ul>
+                            </div>
+                        @endif
+
+                        <div>
+                            <label for="edit_nama" class="mb-1.5 block text-xs font-medium text-stone-800">Nama</label>
+                            <input id="edit_nama" type="text" name="nama" x-model="editPenghuni.nama" placeholder="Isi nama penyewa" required
+                                   class="h-11 w-full rounded-full border border-neutral-300 bg-white px-5 text-sm text-stone-900 outline-none transition placeholder:text-neutral-400 focus:border-neutral-500 focus:ring-2 focus:ring-neutral-200">
+                            @if($bukaModalEditPenghuni)
+                                @error('nama')<p class="mt-1 text-xs text-red-600">{{ $message }}</p>@enderror
+                            @endif
+                        </div>
+
+                        <div>
+                            <label for="edit_nik" class="mb-1.5 block text-xs font-medium text-stone-800">NIK</label>
+                            <input id="edit_nik" type="text" name="nik" x-model="editPenghuni.nik" placeholder="Masukkan NIK" required
+                                   class="h-11 w-full rounded-full border border-neutral-300 bg-white px-5 text-sm text-stone-900 outline-none transition placeholder:text-neutral-400 focus:border-neutral-500 focus:ring-2 focus:ring-neutral-200">
+                            @if($bukaModalEditPenghuni)
+                                @error('nik')<p class="mt-1 text-xs text-red-600">{{ $message }}</p>@enderror
+                            @endif
+                        </div>
+
+                        <div>
+                            <label for="edit_kontak_darurat" class="mb-1.5 block text-xs font-medium text-stone-800">Kontak darurat</label>
+                            <input id="edit_kontak_darurat" type="text" name="kontak_darurat" x-model="editPenghuni.kontak_darurat" placeholder="Nama & nomor kontak darurat"
+                                   class="h-11 w-full rounded-full border border-neutral-300 bg-white px-5 text-sm text-stone-900 outline-none transition placeholder:text-neutral-400 focus:border-neutral-500 focus:ring-2 focus:ring-neutral-200">
+                            @if($bukaModalEditPenghuni)
+                                @error('kontak_darurat')<p class="mt-1 text-xs text-red-600">{{ $message }}</p>@enderror
+                            @endif
+                        </div>
+
+                        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
+                            <div>
+                                <label for="edit_kontak" class="mb-1.5 block text-xs font-medium text-stone-800">No WhatsApp</label>
+                                <input id="edit_kontak" type="text" name="kontak" x-model="editPenghuni.kontak" placeholder="Masukkan nomor whatsapp" required
+                                       class="h-11 w-full rounded-full border border-neutral-300 bg-white px-5 text-sm text-stone-900 outline-none transition placeholder:text-neutral-400 focus:border-neutral-500 focus:ring-2 focus:ring-neutral-200">
+                                @if($bukaModalEditPenghuni)
+                                    @error('kontak')<p class="mt-1 text-xs text-red-600">{{ $message }}</p>@enderror
+                                @endif
+                            </div>
+                            <div>
+                                <label for="edit_pekerjaan" class="mb-1.5 block text-xs font-medium text-stone-800">Pekerjaan/Kampus</label>
+                                <input id="edit_pekerjaan" type="text" name="pekerjaan" x-model="editPenghuni.pekerjaan" placeholder="Pekerjaan/nama kampus"
+                                       class="h-11 w-full rounded-full border border-neutral-300 bg-white px-5 text-sm text-stone-900 outline-none transition placeholder:text-neutral-400 focus:border-neutral-500 focus:ring-2 focus:ring-neutral-200">
+                                @if($bukaModalEditPenghuni)
+                                    @error('pekerjaan')<p class="mt-1 text-xs text-red-600">{{ $message }}</p>@enderror
+                                @endif
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="edit_alamat" class="mb-1.5 block text-xs font-medium text-stone-800">Alamat <span class="font-normal text-neutral-500">(opsional)</span></label>
+                            <textarea id="edit_alamat" name="alamat" rows="2" x-model="editPenghuni.alamat" placeholder="Masukkan alamat penghuni"
+                                      class="w-full rounded-2xl border border-neutral-300 bg-white px-5 py-3 text-sm text-stone-900 outline-none transition placeholder:text-neutral-400 focus:border-neutral-500 focus:ring-2 focus:ring-neutral-200"></textarea>
+                            @if($bukaModalEditPenghuni)
+                                @error('alamat')<p class="mt-1 text-xs text-red-600">{{ $message }}</p>@enderror
+                            @endif
+                        </div>
+
+                        <div class="pb-1 pt-1">
+                            <label for="edit_foto_ktp" class="mb-2 block text-center text-sm font-semibold text-stone-900">Upload Foto KTP</label>
+                            <input x-ref="editKtpFile" id="edit_foto_ktp" type="file" name="foto_ktp" accept=".jpg,.jpeg,.png" class="sr-only" @change="previewFile($event)">
+                            @if($bukaModalEditPenghuni)
+                                @error('foto_ktp')<p class="mb-2 text-center text-xs text-red-600">{{ $message }}</p>@enderror
+                            @endif
+
+                            <div
+                                role="button"
+                                tabindex="0"
+                                aria-label="Pilih atau ganti foto KTP"
+                                @click="$refs.editKtpFile.click()"
+                                @keydown.enter.prevent="$refs.editKtpFile.click()"
+                                @keydown.space.prevent="$refs.editKtpFile.click()"
+                                class="relative flex h-40 cursor-pointer flex-col items-center justify-center overflow-hidden rounded-2xl border border-neutral-200 bg-[#F7F7F7] px-4 text-center transition hover:border-neutral-300 focus:outline-none focus:ring-2 focus:ring-neutral-300 sm:h-44"
+                            >
+                                <template x-if="previewUrl || editPenghuni.foto">
+                                    <img :src="previewUrl || editPenghuni.foto" :alt="'Preview Foto KTP ' + (editPenghuni.nama || 'penghuni')" class="absolute inset-0 h-full w-full object-contain p-3">
+                                </template>
+                                <div class="relative z-10 rounded-lg bg-white/85 px-3 py-1.5" :class="(previewUrl || editPenghuni.foto) ? 'mt-auto mb-1.5' : ''">
+                                    <p class="text-xs font-semibold text-stone-900" x-text="previewName || (editPenghuni.foto ? 'Foto KTP saat ini tersimpan' : 'Foto KTP')"></p>
+                                </div>
+                                <a
+                                    x-show="previewUrl || editPenghuni.foto"
+                                    x-cloak
+                                    :href="previewUrl || editPenghuni.foto"
+                                    target="_blank"
+                                    rel="noopener"
+                                    @click.stop
+                                    @keydown.stop
+                                    class="relative z-10 mb-1.5 rounded bg-white/90 px-2 py-0.5 text-xs text-stone-900 underline underline-offset-2 hover:text-neutral-600"
+                                >Lihat ukuran penuh</a>
+                                <p x-show="!previewUrl && !editPenghuni.foto" class="relative z-10 mt-1 text-xs text-neutral-500">Klik untuk memilih foto · JPG/PNG, maks. 2 MB</p>
+                            </div>
+                            <p class="mt-1.5 text-center text-xs text-neutral-500">
+                                Unggah ulang bersifat opsional — membiarkan kosong tidak akan menghapus foto KTP lama.
+                            </p>
+                        </div>
+                    </form>
+
+                    {{-- Pengaitan Akun Penyewa (UC-13) — Sibling Forms DI LUAR <form id="form-edit-penghuni"> --}}
+                    <div class="rounded-2xl border border-neutral-200 bg-neutral-50 p-4">
+                        <p class="font-sans text-xs font-semibold uppercase tracking-wide text-neutral-500">Pengaitan Akun Penyewa</p>
+
+                        {{-- Form Sibling 1: Lepas Akun (HANYA tampil saat sudah punya akun terhubung) --}}
+                        <form
+                            x-show="Boolean(editPenghuni.akun_email)"
+                            x-cloak
+                            :action="'{{ route('penghuni.lepas-akun', ['penghuni' => '__PENGHUNI__']) }}'.replace('__PENGHUNI__', editPenghuni.id ?? '')"
+                            method="POST"
+                            onsubmit="return confirm('Lepas tautan akun dari penghuni ini?')"
+                            class="mt-2.5 flex flex-wrap items-center justify-between gap-3"
+                        >
+                            @csrf
+                            @method('DELETE')
+                            <div class="min-w-0">
+                                <p class="truncate font-sans text-sm font-semibold text-stone-900" x-text="editPenghuni.akun_nama || 'Akun Penyewa'"></p>
+                                <p class="truncate font-sans text-xs text-neutral-500" x-text="editPenghuni.akun_email"></p>
+                            </div>
+                            <button
+                                type="submit"
+                                class="inline-flex h-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-neutral-300 bg-white px-4 font-sans text-xs font-semibold text-stone-700 transition hover:bg-neutral-100"
+                            >
+                                Lepas akun
+                            </button>
+                        </form>
+
+                        {{-- Form Sibling 2: Hubungkan Akun (HANYA tampil saat belum punya akun terhubung) --}}
+                        <div x-show="!editPenghuni.akun_email" x-cloak class="mt-2.5">
+                            @if($akunTersedia->isNotEmpty())
+                                <form
+                                    :action="'{{ route('penghuni.hubungkan-akun', ['penghuni' => '__PENGHUNI__']) }}'.replace('__PENGHUNI__', editPenghuni.id ?? '')"
+                                    method="POST"
+                                    class="flex flex-col gap-2.5 sm:flex-row sm:items-center"
+                                >
+                                    @csrf
+                                    <select
+                                        name="user_id"
+                                        required
+                                        class="h-10 min-w-0 flex-1 rounded-full border border-neutral-300 bg-white px-4 font-sans text-sm text-stone-800 outline-none transition focus:border-neutral-500 focus:ring-2 focus:ring-neutral-200"
+                                    >
+                                        <option value="">Pilih akun penyewa</option>
+                                        @foreach($akunTersedia as $akun)
+                                            <option value="{{ $akun->id }}">{{ $akun->nama }} ({{ $akun->email }})</option>
+                                        @endforeach
+                                    </select>
+                                    <button
+                                        type="submit"
+                                        class="inline-flex h-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-black px-5 font-sans text-xs font-semibold text-white transition hover:bg-neutral-800"
+                                    >
+                                        Hubungkan akun
+                                    </button>
+                                </form>
+                            @else
+                                <p class="font-sans text-xs text-neutral-500">
+                                    Belum ada akun penyewa baru yang tersedia untuk dihubungkan.
+                                </p>
+                            @endif
+                        </div>
+                    </div>
+                </div>
+
+                {{-- Footer — DI LUAR <form id="form-edit-penghuni"> --}}
+                <footer class="flex shrink-0 flex-wrap items-center justify-between gap-3 border-t border-neutral-200 bg-white px-5 py-4 sm:px-6">
+                    <div>
+                        {{-- Form Sibling 3: Hapus Penghuni (DELETE penghuni.destroy) --}}
+                        <template x-if="!editPenghuni.has_penyewaan">
+                            <form
+                                :action="'{{ route('penghuni.destroy', ['penghuni' => '__PENGHUNI__']) }}'.replace('__PENGHUNI__', editPenghuni.id ?? '')"
+                                method="POST"
+                                onsubmit="return confirm('Hapus data penghuni ini secara permanen?')"
+                            >
+                                @csrf
+                                @method('DELETE')
+                                <button
+                                    type="submit"
+                                    class="inline-flex h-10 cursor-pointer items-center justify-center rounded-full border border-rose-200 bg-white px-4 font-sans text-sm font-medium text-rose-600 transition hover:bg-rose-50"
+                                >
+                                    Hapus
+                                </button>
+                            </form>
+                        </template>
+                        <template x-if="editPenghuni.has_penyewaan">
+                            <button
+                                type="button"
+                                disabled
+                                title="Penghuni tidak bisa dihapus karena memiliki riwayat penyewaan"
+                                class="inline-flex h-10 cursor-not-allowed items-center justify-center rounded-full border border-neutral-200 bg-neutral-100 px-4 font-sans text-sm font-medium text-neutral-400"
+                            >
+                                Hapus
+                            </button>
+                        </template>
+                    </div>
+
+                    <div class="flex items-center gap-3">
+                        <button type="button" @click="close()" class="inline-flex h-10 cursor-pointer items-center justify-center rounded-full border border-neutral-300 bg-white px-5 text-sm font-medium text-stone-800 shadow-sm transition hover:bg-neutral-50">
+                            Batalkan
+                        </button>
+                        <button type="submit" form="form-edit-penghuni" class="btn-aisya-dark inline-flex h-10 cursor-pointer items-center justify-center rounded-full border border-black/20 px-6 text-sm font-medium text-white shadow-md transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-neutral-400 focus:ring-offset-2">
+                            Simpan Perubahan
+                        </button>
+                    </div>
+                </footer>
             </section>
         </div>
     @endpush
