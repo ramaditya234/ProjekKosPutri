@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use Carbon\Carbon;
+use DateTimeInterface;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -43,5 +45,22 @@ class Tagihan extends Model
     public function pembayaran()
     {
         return $this->hasMany(Pembayaran::class, 'tagihan_id');
+    }
+
+    public function getNomorInvoiceAttribute(): string
+    {
+        $tanggalAcuan = $this->jatuh_tempo ?? $this->periode_mulai;
+
+        if ($tanggalAcuan instanceof DateTimeInterface) {
+            $ym = $tanggalAcuan->format('Ym');
+        } elseif ($tanggalAcuan !== null && (string) $tanggalAcuan !== '') {
+            $ym = Carbon::parse((string) $tanggalAcuan)->format('Ym');
+        } else {
+            $ym = '000000';
+        }
+
+        $urut = str_pad((string) ($this->id ?? 0), 3, '0', STR_PAD_LEFT);
+
+        return "#INV-{$ym}-{$urut}";
     }
 }
