@@ -56,8 +56,10 @@
         $pembayaranUrl = \Illuminate\Support\Facades\Route::has('verifikasi.index')
             ? route('verifikasi.index')
             : '#';
-        $penerimaanUrl = $pembayaranUrl;
-        $penerimaanLabel = 'Lihat pembayaran';
+        $penerimaanUrl = \Illuminate\Support\Facades\Route::has('admin.laporan.index')
+            ? route('admin.laporan.index')
+            : $pembayaranUrl;
+        $penerimaanLabel = 'Lihat laporan keuangan';
         $tagihanUrl = \Illuminate\Support\Facades\Route::has('tagihan.index')
             ? route('tagihan.index')
             : '#';

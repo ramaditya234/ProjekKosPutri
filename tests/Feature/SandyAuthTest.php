@@ -196,26 +196,26 @@ class SandyAuthTest extends TestCase
         ]);
 
         // 1. Guest wajib diarahkan ke login (302)
-        foreach (['/penghuni', '/penyewaan', '/tagihan', '/admin/kamar', '/pemilik/laporan', '/pemilik/dashboard'] as $url) {
+        foreach (['/penghuni', '/penyewaan', '/tagihan', '/admin/kamar', '/admin/laporan', '/pemilik/laporan', '/pemilik/dashboard'] as $url) {
             $this->get($url)->assertRedirect(route('login'));
         }
 
         // 2. Penyewa/penghuni aktif ditolak semua (403)
-        foreach (['/penghuni', '/penyewaan', '/tagihan', '/admin/kamar', '/pemilik/laporan', '/pemilik/dashboard'] as $url) {
+        foreach (['/penghuni', '/penyewaan', '/tagihan', '/admin/kamar', '/admin/laporan', '/pemilik/laporan', '/pemilik/dashboard'] as $url) {
             $this->actingAs($penghuni)->get($url)->assertForbidden();
         }
 
-        // 3. Pemilik: boleh baca /penyewaan, buka /pemilik/dashboard & /pemilik/laporan, ditolak operasional & tulis
+        // 3. Pemilik: boleh baca /penyewaan, buka /pemilik/dashboard & /pemilik/laporan, ditolak operasional & /admin/laporan
         $this->actingAs($pemilik)->get('/penyewaan')->assertOk()->assertDontSee('Tambah Sewa');
         $this->actingAs($pemilik)->get('/pemilik/dashboard')->assertOk();
         $this->actingAs($pemilik)->get('/pemilik/laporan')->assertOk();
-        foreach (['/penyewaan/create', '/penghuni', '/tagihan', '/admin/kamar'] as $url) {
+        foreach (['/penyewaan/create', '/penghuni', '/tagihan', '/admin/kamar', '/admin/laporan'] as $url) {
             $this->actingAs($pemilik)->get($url)->assertForbidden();
         }
         $this->actingAs($pemilik)->post('/penyewaan', [])->assertForbidden();
 
-        // 4. Admin aktif: boleh operasional, ditolak /pemilik/dashboard & /pemilik/laporan
-        foreach (['/penghuni', '/penyewaan', '/penyewaan/create', '/tagihan', '/admin/kamar'] as $url) {
+        // 4. Admin aktif: boleh operasional & /admin/laporan, ditolak /pemilik/dashboard & /pemilik/laporan
+        foreach (['/penghuni', '/penyewaan', '/penyewaan/create', '/tagihan', '/admin/kamar', '/admin/laporan'] as $url) {
             $this->actingAs($admin)->get($url)->assertOk();
         }
         $this->actingAs($admin)->get('/pemilik/laporan')->assertForbidden();

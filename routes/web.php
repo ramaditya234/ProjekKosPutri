@@ -45,6 +45,9 @@ Route::middleware(['auth', RequireKosRole::class.':admin'])->group(function (): 
 
     Route::post('/admin/kelas-kamar', [KelasKamarController::class, 'store'])->name('admin.kelas-kamar.store');
     Route::put('/admin/kelas-kamar/{kelasKamar}', [KelasKamarController::class, 'update'])->name('admin.kelas-kamar.update');
+
+    // Laporan Keuangan & Hunian khusus Admin
+    Route::view('/admin/laporan', 'admin.laporan.index')->name('admin.laporan.index');
 });
 
 // Area khusus Pemilik (UC-12 / FR-21)
