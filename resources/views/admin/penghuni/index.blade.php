@@ -235,7 +235,7 @@
                                                 periode: $el.dataset.periode,
                                                 status: $el.dataset.status,
                                             }"
-                                            class="flex h-8 w-8 items-center justify-center rounded-lg bg-[#B0B0B0] text-white shadow-sm transition hover:bg-neutral-500"
+                                            class="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg bg-neutral-500 text-white shadow-sm transition hover:bg-neutral-600 active:bg-neutral-700"
                                         >
                                             <svg class="h-4 w-4" viewBox="0 0 20 20" fill="none" aria-hidden="true">
                                                 <path d="M2.5 10s2.7-5 7.5-5 7.5 5 7.5 5-2.7 5-7.5 5-7.5-5-7.5-5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
