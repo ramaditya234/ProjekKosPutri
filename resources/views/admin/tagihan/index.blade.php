@@ -221,15 +221,15 @@
                                                     waUrl: $el.dataset.waUrl,
                                                     deleteUrl: $el.dataset.deleteUrl,
                                                 }"
-                                                class="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg bg-[#B0B0B0] text-white shadow-sm transition hover:bg-neutral-500">
+                                                class="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg bg-neutral-500 text-white shadow-sm transition hover:bg-neutral-600 active:bg-neutral-700">
                                             <svg class="h-4 w-4" viewBox="0 0 20 20" fill="none" aria-hidden="true">
                                                 <path d="M2.5 10s2.7-5 7.5-5 7.5 5 7.5 5-2.7 5-7.5 5-7.5-5-7.5-5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
                                                 <circle cx="10" cy="10" r="2" stroke="currentColor" stroke-width="1.6" />
                                             </svg>
                                         </button>
-                                        @if($canWa)
+                                       @if($canWa)
                                             <a href="{{ route('tagihan.wa', $itemTagihan) }}" aria-label="Kirim pengingat WhatsApp" title="Kirim WhatsApp"
-                                               class="flex h-8 w-8 items-center justify-center rounded-lg bg-black text-white shadow-sm transition hover:bg-neutral-800">
+                                               class="flex h-8 w-8 items-center justify-center rounded-lg bg-black text-white shadow-sm transition hover:bg-neutral-800 active:bg-neutral-900">
                                                 <svg class="h-4 w-4" viewBox="0 0 20 20" fill="none" aria-hidden="true">
                                                     <path d="M5 2.8h6l4 4v10.4H5V2.8Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" />
                                                     <path d="M11 2.8v4h4M7.5 11h5M7.5 13.5h3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
@@ -237,7 +237,7 @@
                                             </a>
                                         @else
                                             <span aria-label="{{ $alasanWaNonaktif }}" title="{{ $alasanWaNonaktif }}"
-                                                  class="flex h-8 w-8 cursor-not-allowed items-center justify-center rounded-lg bg-neutral-400 text-white opacity-40 shadow-sm">
+                                                  class="flex h-8 w-8 cursor-not-allowed items-center justify-center rounded-lg bg-neutral-200 text-neutral-400 shadow-sm">
                                                 <svg class="h-4 w-4" viewBox="0 0 20 20" fill="none" aria-hidden="true">
                                                     <path d="M5 2.8h6l4 4v10.4H5V2.8Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" />
                                                     <path d="M11 2.8v4h4M7.5 11h5M7.5 13.5h3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
@@ -246,13 +246,14 @@
                                         @endif
                                         @if($pembayaranMenunggu)
                                             <a href="{{ route('verifikasi.detail', $pembayaranMenunggu->id) }}" aria-label="Verifikasi pembayaran" title="Periksa pembayaran"
-                                               class="flex h-8 w-8 items-center justify-center rounded-lg bg-lime-600 text-white shadow-sm transition hover:bg-lime-700">
+                                               class="flex h-8 w-8 items-center justify-center rounded-lg bg-green-700 text-white shadow-sm transition hover:bg-green-800 active:bg-green-900">
                                                 <svg class="h-4 w-4" viewBox="0 0 20 20" fill="none" aria-hidden="true">
                                                     <path d="m4.5 10 3.5 3.5 7.5-7.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
                                                 </svg>
                                             </a>
                                         @else
-                                            <button type="button" aria-label="Tidak ada pembayaran menunggu" title="Tidak ada pembayaran yang perlu diverifikasi" disabled class="flex h-8 w-8 cursor-not-allowed items-center justify-center rounded-lg bg-neutral-300 text-white/70 shadow-sm">
+                                            <button type="button" aria-label="Tidak ada pembayaran menunggu" title="Tidak ada pembayaran yang perlu diverifikasi" disabled
+                                                    class="flex h-8 w-8 cursor-not-allowed items-center justify-center rounded-lg bg-neutral-200 text-neutral-400 shadow-sm">
                                                 <svg class="h-4 w-4" viewBox="0 0 20 20" fill="none" aria-hidden="true">
                                                     <path d="m4.5 10 3.5 3.5 7.5-7.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
                                                 </svg>

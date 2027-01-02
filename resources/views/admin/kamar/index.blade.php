@@ -465,7 +465,7 @@
                                                 disabled
                                                 aria-label="Kamar {{ $unit->kode }} sedang disewa"
                                                 title="Kamar sedang disewa dan tidak dapat dinonaktifkan"
-                                                class="flex h-8 w-8 cursor-not-allowed items-center justify-center rounded-lg bg-neutral-300 text-white/80 shadow-sm"
+                                                class="flex h-8 w-8 cursor-not-allowed items-center justify-center rounded-lg bg-neutral-200 text-neutral-400 shadow-sm"
                                             >
                                                 <svg class="h-4 w-4" viewBox="0 0 20 20" fill="none" aria-hidden="true">
                                                     <path d="M10 3.5v5.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
