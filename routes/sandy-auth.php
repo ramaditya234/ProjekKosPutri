@@ -1,10 +1,10 @@
 <?php
 
+use App\Http\Controllers\PenghuniKamarController;
 use App\Http\Controllers\SandyAuthController as Account;
+use App\Http\Controllers\TagihanPenyewaController;
 use App\Http\Middleware\RequireKosRole;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\PenghuniKamarController;
-use App\Http\Controllers\TagihanPenyewaController;
 
 Route::middleware('guest')->group(function (): void {
     Route::view('/login', 'auth.account', ['screen' => 'login'])->name('login');
@@ -25,7 +25,7 @@ Route::middleware('auth')->group(function (): void {
         Route::patch('/profil', [Account::class, 'update'])->middleware('throttle:8,1');
         Route::view('/akses/admin', 'admin.dashboard')
             ->middleware(RequireKosRole::class.':admin')->name('kos.admin');
-        Route::view('/akses/pemilik', 'admin.dashboard')
+        Route::view('/akses/pemilik', 'pemilik.dashboard')
             ->middleware(RequireKosRole::class.':pemilik')->name('kos.pemilik');
         Route::view('/akses/penyewa', 'penghuni.dashboard', ['screen' => 'access', 'role' => 'penyewa'])
             ->middleware(RequireKosRole::class.':penyewa')->name('kos.penyewa');

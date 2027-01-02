@@ -45,11 +45,15 @@ Route::middleware(['auth', RequireKosRole::class.':admin'])->group(function (): 
 
     Route::post('/admin/kelas-kamar', [KelasKamarController::class, 'store'])->name('admin.kelas-kamar.store');
     Route::put('/admin/kelas-kamar/{kelasKamar}', [KelasKamarController::class, 'update'])->name('admin.kelas-kamar.update');
+
+    // Laporan Keuangan & Hunian khusus Admin
+    Route::view('/admin/laporan', 'admin.laporan.index')->name('admin.laporan.index');
 });
 
-// Laporan khusus Pemilik (UC-12 / FR-21)
+// Area khusus Pemilik (UC-12 / FR-21)
 Route::middleware(['auth', RequireKosRole::class.':pemilik'])->group(function (): void {
-    Route::view('/admin/laporan', 'admin.laporan.index')->name('admin.laporan.index');
+    Route::view('/pemilik/dashboard', 'pemilik.dashboard')->name('pemilik.dashboard');
+    Route::view('/pemilik/laporan', 'pemilik.laporan.index')->name('pemilik.laporan.index');
 });
 
 require __DIR__.'/sandy-auth.php';
